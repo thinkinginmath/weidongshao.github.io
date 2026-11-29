@@ -1,0 +1,15 @@
+{
+  "version": "0.2.0-beta.1",
+  "build": "2525",
+  "sourceCommit": "3990fa393e95d413a9e7f161e9a4c64467b542ce",
+  "date": "2026-11-29",
+  "architecture": "arm64",
+  "minimumMacOS": "14.0",
+  "fileName": "MyMedia-Photos-0.2.0-beta.1-mac-arm64.dmg",
+  "bytes": 196081654,
+  "sha256": "3c0da6384b389fbd90e52053e8b7adc0a190af8f7d80195d0c018023d93cc922",
+  "signer": "Developer ID Application: uuBright LLC (N6U79FN377)",
+  "notarization": "Accepted",
+  "downloadUrl": "https://downloads.scimigo.com/mymedia/beta/MyMedia-Photos-0.2.0-beta.1-mac-arm64.dmg",
+  "automaticUpdateFeed": "paused pending real upgrade acceptance"
+}

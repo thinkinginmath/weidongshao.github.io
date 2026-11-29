@@ -1,5 +1,6 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0-beta.1",
+  "buildVersion": "2525",
   "url": "https://photos.uubright.com/download/",
-  "notes": "Apple Silicon beta build 80: organize preview across views, redesigned header and scope controls, destination-space review and offline-source notices. Developer ID signed and notarized."
+  "notes": "Current signed/notarized Mac beta: Frame Plus free during beta, saved collections, print preparation, verified drive backup/restore and reviewed photo organization. Manual download; no automatic subscription."
 }
