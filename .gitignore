@@ -11,3 +11,6 @@ dist/
 _site/
 .jekyll-cache/
 .sass-cache/
+
+# Generated Cloudflare upload bundles
+/artifacts/

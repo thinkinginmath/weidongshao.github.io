@@ -1,70 +1,31 @@
-# uuBright
+# MyMedia Photos and Frame Plus
 
-> uuBright is an independent engineering studio. This file is a navigation aid for readers and AI tools; linked public pages are the authoritative sources.
+Canonical public site: https://photos.uubright.com/
+Publisher: uuBright. Current information updated November 29, 2026.
+Exact download version, build, source commit, size, signing/notarization and hash: /release-current.json and /download/.
 
-## Company and products
+## Product
+- MyMedia Photos is a local-first Mac beta for Apple Silicon, macOS 14+.
+- Index Mac folders and external drives in place. Find by filename/date, recognized text and named people; face/text analysis runs on the Mac. Optional place-name lookup uses coordinates.
+- Collections keep references without moving originals. Organize has a preview and journaled undo. Exact duplicates and similar shots require human review; nothing is removed automatically.
+- Drive Backup copy verifies copied bytes by hash and writes a receipt. Check or restore verifies against the receipt. A rerun resumes matching work. Scope and exceptions matter; no safe-to-erase-phone claim.
+- Prepare for print uses saved collections, dimensions in inches/cm, crop review, resolution warnings and sRGB JPEG copies. Originals are not overwritten.
 
-- [uuBright](https://uubright.com/): Company overview, AI infrastructure, usage systems, technical education, and contact information.
-- [MyMedia Photos](https://photos.uubright.com/): Local-first photo organizer for macOS, by uuBright. Public Apple Silicon beta build 80 is available; the current beta is free, with final pricing not yet announced.
-- [MyMedia Photos privacy policy](https://photos.uubright.com/privacy/): Local processing, Google Drive permissions, credentials, retention, external services, and contact.
-- [uuRoute](https://uuroute.ai/): Routing, observability, and governance for production AI.
-- [Meterry](https://meterry.com/): Usage metering, pricing controls, and billing evidence.
-- [SciMigo](https://scimigo.com/): Technical education and interactive learning.
+## Frame Plus: free during beta
+- Current offer is no-charge beta access, no card and no automatic subscription. Future paid plans require a separate opt-in. Live billing remains off.
+- Up to two independent display pairings use one currently published collection, up to 150 photos. Phone remote does not consume a display slot.
+- Publish from the Mac, then play on modern iPad Safari or modern desktop browsers while the Mac sleeps. Internet is needed to publish/pair/control; a fully downloaded playlist can play offline.
+- Pair by scanning the display QR with a signed-in phone; same-iPad setup is optional. iPad Add to Home Screen is supported. Smart TV browsers are a preview; Android 6 system browsers are not supported.
+- Phone remote supports previous/pause/play/next, shuffle, reload and duration. Greeting hold, supported muted loops and short opening movies are available. Automatic occasion templates and countdowns are not public-beta promises.
+- Player: https://backup.uubright.com/frame/ ; remote: https://backup.uubright.com/frame/control/ . Guide: /guides/frame-plus/ . Photos domain /frame/ redirects to the existing player origin.
+- Frame photos are private cloud-served display copies with location metadata stripped, not end-to-end encrypted original-photo backups.
 
-> MyMedia Photos helps you understand and organize the photo archive you already own, without moving it into another library. Originals stay ordinary files in the user's folders; the app keeps its own index and settings databases on the Mac.
+## Optional services and limits
+- Encrypted cloud backup is separate, requires sign-in, recovery phrase and an account quota. File contents, filenames and backup metadata are encrypted on the Mac. The service sees account identity, opaque keys, ciphertext sizes/counts/timing. The phrase is not sent to the service.
+- Google, Apple and email identities are explicitly linked, never automatically merged by email.
+- Google Drive uses separate read-only OAuth; original downloads require approval. Apple Photos, Messages and WeChat have separate permission/read-only boundaries.
+- iPhone backup is copy-only beta. iCloud-only originals and photos synced from an old Mac may not be available over USB. Hardware acceptance remains important.
+- Cloud catalog recovery/retention protection in pending development, original-deletion-after-backup and broad TV support must not be advertised as accepted public-beta capabilities.
+- No public prices, native iPad/phone apps, hardware frame or permanent free cloud-storage promise.
 
-## MyMedia Photos facts (current download: version 0.1.0, build 80)
-
-- Build 80 is publicly downloadable for Apple Silicon Macs on macOS 14 or later. It is Developer ID signed and notarized by Apple, distributed outside the Mac App Store, and still a beta. No Intel build is offered.
-- Indexes existing Mac folders and connected drives in place. Search by filename, capture date and recognized text; OCR and content labels run on the Mac.
-- Exact-duplicate review is byte-for-byte: the user chooses the keeper; extras go to the macOS Trash after review, never permanently deleted.
-- Organize folders previews dated year/month destinations and the space needed, then copies or moves only after approval; runs are journaled for undo.
-- Backup copy copies a folder to another drive, checks every file with SHA-256 and writes a receipt. Local copies are not encrypted by MyMedia.
-- iPhone in build 80: import with Apple Image Capture into a folder, then make a verified copy. MyMedia never deletes phone assets and never gives deletion advice.
-- "Bring your photos together" gathers local folders into one archive with verified copies; it does not delete sources or certify a drive as safe to erase.
-- Collections and albums are references to photos in place, not copies or backups.
-- Experimental: encrypted cloud backup, Google Drive, WeChat, Apple Messages, Apple Photos browsing, visual search and face recognition.
-
-## Coming in the next beta build (not in build 80; not downloadable yet)
-
-- Guided iPhone flow (Import, Organize, Back up) with direct copy-only USB import of photos, videos and Live Photo companions; an organize step with undo; a coverage check that compares names and sizes only (a heuristic, not proof of identical files, never deletion advice).
-- Similar-shot review with a Compare view: groups repeated takes and suggests a keeper; the user decides and nothing is removed automatically.
-- Check or restore a Backup copy against its receipt.
-- Space view ("Free up space"), drive setup wizard, drive card and drive survey, suggested albums from trips and events, videos browsable in Photos, dark mode.
-
-## Privacy and network
-
-- Local analysis does not upload photos. Do not describe the app as wholly offline: a daily update check (no app-generated identifier) requests appcast.json from api.scimigo.com, the owner's server, with a static uubright.com fallback; it can be switched off in About.
-- Opt-in network features: place-name lookup (coordinates only, Apple geocoder); digital human generation (one portrait and a script to D-ID with the user's own key); S3 folder copies with the user's AWS CLI (not a backup: no MyMedia metadata, client-side encryption or restore); encrypted cloud backup; Google Drive.
-- Encrypted cloud backup stores data in MyMedia's storage via backup.uubright.com, not in Google Drive; Google is used only to sign in. File contents, filenames and metadata are encrypted on the Mac; the service sees account identity, opaque keys, ciphertext sizes, counts and timing. The recovery phrase never reaches the service.
-- Google Drive uses the account-wide drive.readonly permission; folder choice does not narrow it. Thumbnails come from Google's thumbnail hosts and are cached locally; originals download only when the user approves. Drive files are never moved, deleted or uploaded. Google Drive is distinct from Google Photos.
-- Apple Messages browsing needs Full Disk Access but does not read the conversation database. WeChat browsing reads local photo files read-only and does not read messages.
-- External AI agents (local MCP, bearer token) can read library information and propose cleanups or collections; only the user applies them.
-- Support and privacy contact: support@uubright.com. Company contact: sales@uubright.com.
-
-## Discovery
-
-- [Sitemap](https://uubright.com/sitemap.xml)
-
-- [Product facts](https://photos.uubright.com/product-facts/): Current version 0.1.0 build 80, platform, verified boundaries, known issues and what is coming in the next beta build.
-- [Mac beta](https://photos.uubright.com/download/): Latest build details and availability.
-- [Exact duplicate guide](https://photos.uubright.com/guides/exact-duplicates/): Keeper selection and space estimates.
-- [iPhone backup guide](https://photos.uubright.com/guides/iphone-backup/): Import completeness and Live Photo resources.
-
-- [MyMedia sitemap](https://photos.uubright.com/sitemap.xml): Product pages and practical guides.
-
-- [Manage external-drive photo folders](https://photos.uubright.com/guides/external-drives/): In-place browsing, verified gathering, disconnected sources and organize review.
-- Website: no analytics scripts. Release-update requests go by email to support@uubright.com; the website has no active third-party signup form. Update-check request counts are not unique daily active users.
-
-## November 4, 2026 roadmap update
-
-The product direction is to free Mac space with a verified library on a Photo Drive. Build 80 remains the public download; do not describe development features as included in it. Merged development work includes the post-scan Space report, selected low-disk write guards, cross-drive organize copy/verify/Trash, and journal-based History receipts with CSV export. Mac packaged acceptance is pending. A receipt says “Nothing lost” only for a finished, trusted step with a recorded outcome for every file and none needing attention. Broader low-disk coverage, cache relocation, a guaranteed 3% footprint, video duplicate cleanup and Pro licensing remain incomplete. No $49/$29 offer or 5 GB free-tier limit is live. The site targets December 3 for launch; it is not a release guarantee.
-
-## November 7, 2026 workflow guide
-
-- [Organize and back up safely](https://photos.uubright.com/guides/organize-and-backup/): public build-80 instructions and a separately labeled next-beta workflow preview. The next-beta ordinary-folder backup wizard has two steps, source and copy/verify; it does not require phone import.
-- A small five-HEIC (2.8 MB) local Mac copy/backup/receipt-check run passed with unchanged originals. Both copies were on the same disk. Separate-drive restore, interruption/reconnect, full phone and large Takeout acceptance remain open. The development test app is ad-hoc signed, not a new public-release artifact. Keep build 80 as the advertised download until a new signed/notarized candidate is published.
-
-## November 8, 2026 current-download clarity
-
-Homepage imagery is the actual build-80 library with credited public-domain sample photos. The synthetic Space-report savings image is no longer used in the pitch; the Space report is explicitly next beta. Source availability is labeled individually. “View Mac download” opens the download page, and “Open release-updates email” opens a mailto request. Build 80 remains free; no Pro purchase, founding price or automatic email signup is offered. No customer testimonial is invented. Product facts has one last-checked date; historical release and test dates retain their own labels.
+Help: support@uubright.com . Privacy: /privacy/ . Beta details: /product-facts/ .
