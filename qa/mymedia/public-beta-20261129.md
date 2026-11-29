@@ -26,4 +26,4 @@ Existing Cloudflare Pages project `mymedia-photos` and domains stay in place. `/
 - Astro patched from 7.4.5 to 7.4.13 for GHSA-r3h5-4585-7x3w; npm audit passes.
 - Read-only deployment checks: Stripe secret-key mode is test; public backup capabilities report paidPlans=false; Frame Plus entitlement requirement is off. These settings were not changed.
 
-Live artifact readback and Cloudflare deployment results are recorded below when publication completes. No physical-phone, separate-drive, TV or new iPad acceptance is claimed by the release smoke.
+Public HTTPS readback of the full DMG matches its published length and SHA-256; the updater ZIP was also read back and hash-checked before the paused feed was published. The live beta feed reports paused=true. Cloudflare site publication follows the green source checks. No physical-phone, separate-drive, TV or new iPad acceptance is claimed by the release smoke.
