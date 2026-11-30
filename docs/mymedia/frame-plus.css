@@ -1,0 +1,100 @@
+.frame-intro,
+.frame-preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.75rem, 5vw, 5rem);
+}
+
+.frame-intro h1 {
+  font-size: clamp(2.75rem, 6vw, 5rem);
+  max-width: 11ch;
+}
+
+.frame-terms,
+.frame-device figcaption {
+  font-size: .875rem;
+}
+
+.frame-device {
+  margin: 0;
+}
+
+.frame-device > div {
+  background: #101624;
+  border: 1px solid #39465b;
+  border-radius: 1.25rem;
+  box-shadow: 0 1.25rem 3rem #18294430;
+  padding: .625rem;
+}
+
+.frame-device img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: .75rem;
+}
+
+.frame-device figcaption {
+  margin-top: .85rem;
+  text-align: center;
+}
+
+.frame-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+  padding-inline-start: 1.5rem;
+}
+
+.frame-steps li {
+  border-top: 1px solid #8c9bb580;
+  padding: .75rem .5rem;
+}
+
+.frame-steps h3 {
+  margin: 0 0 .4rem;
+}
+
+.frame-steps p {
+  margin: 0;
+}
+
+.frame-preview .beta-library {
+  margin: 0;
+}
+
+.frame-details details {
+  border-bottom: 1px solid #8c9bb580;
+  padding: 1rem 0;
+  max-width: 47rem;
+}
+
+.frame-details details p {
+  margin: .6rem 0 0;
+}
+
+.frame-details summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.frame-help {
+  margin-top: 2rem;
+}
+
+@media (max-width: 760px) {
+  .frame-intro,
+  .frame-preview,
+  .frame-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .frame-preview > div {
+    grid-row: 1;
+  }
+
+  .frame-steps {
+    gap: .65rem;
+  }
+}
