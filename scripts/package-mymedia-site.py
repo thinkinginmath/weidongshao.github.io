@@ -1,11 +1,23 @@
-"""Create the photos.uubright.com direct-upload bundle from the canonical source."""
+"""Package the uuBright Home site for Cloudflare Pages."""
+import argparse
 from pathlib import Path
-import shutil,zipfile,sys
+import shutil,zipfile
 root=Path(__file__).resolve().parents[1]
-out=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else root/'artifacts/photos-site-current-beta'
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('output', nargs='?', type=Path, default=root/'artifacts/photos-site-current-beta')
+parser.add_argument('--host', choices=('photos.uubright.com', 'home.uubright.com'), default='photos.uubright.com')
+args = parser.parse_args()
+out=args.output.resolve()
 assert out!=root and out!=root/'docs/mymedia'
 if out.exists():shutil.rmtree(out)
 shutil.copytree(root/'docs/mymedia',out)
+if args.host == 'home.uubright.com':
+    for path in out.rglob('*'):
+        if path.suffix in {'.html', '.xml', '.txt'} and path.is_file():
+            original = path.read_text(encoding='utf-8')
+            updated = original.replace('https://photos.uubright.com', 'https://home.uubright.com')
+            if updated != original:
+                path.write_text(updated, encoding='utf-8')
 (out/'assets').mkdir(exist_ok=True)
 shutil.copy(root/'docs/assets/uubright-mark.svg',out/'assets/uubright-mark.svg')
 release=__import__('json').loads((out/'release-current.json').read_text())

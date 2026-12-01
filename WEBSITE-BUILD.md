@@ -35,9 +35,19 @@ This is a one-time publishing-source change; CNAME and custom-domain settings
 stay the same. Verify the deployment after merging. Production settings have
 not been changed by this PR.
 
-photos.uubright.com is a separate Cloudflare Pages static deployment. Its
-existing packaging script stays intact; this migration does not silently
-publish another Photos version.
+The uuBright Home product site is a separate Cloudflare Pages static deployment.
+The packaging script still targets `photos.uubright.com` by default. To stage
+`home.uubright.com` with matching canonical URLs, sitemap, and product links:
+
+```sh
+python3 scripts/package-mymedia-site.py artifacts/uubright-home-preview --host home.uubright.com
+```
+
+For the cutover, attach `home.uubright.com` in Cloudflare Pages and wait for
+HTTPS. Verify the landing page, download, guides, and `/frame/` routes on the
+new host. Then redirect requests from `photos.uubright.com` to the same paths
+and query strings on the new host. Keep the backup service as the target of
+`/frame/*`. The current Mac download and its checksum stay as published.
 
 A companion PR removes the owner-selected Bible-study/church pages and unused
 presentation servers; the retained technical/work/math decks stay static.
