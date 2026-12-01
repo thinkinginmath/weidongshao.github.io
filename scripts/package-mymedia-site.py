@@ -4,20 +4,12 @@ from pathlib import Path
 import shutil,zipfile
 root=Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('output', nargs='?', type=Path, default=root/'artifacts/photos-site-current-beta')
-parser.add_argument('--host', choices=('photos.uubright.com', 'home.uubright.com'), default='photos.uubright.com')
+parser.add_argument('output', nargs='?', type=Path, default=root/'artifacts/uubright-home-site')
 args = parser.parse_args()
 out=args.output.resolve()
 assert out!=root and out!=root/'docs/mymedia'
 if out.exists():shutil.rmtree(out)
 shutil.copytree(root/'docs/mymedia',out)
-if args.host == 'home.uubright.com':
-    for path in out.rglob('*'):
-        if path.suffix in {'.html', '.xml', '.txt'} and path.is_file():
-            original = path.read_text(encoding='utf-8')
-            updated = original.replace('https://photos.uubright.com', 'https://home.uubright.com')
-            if updated != original:
-                path.write_text(updated, encoding='utf-8')
 (out/'assets').mkdir(exist_ok=True)
 shutil.copy(root/'docs/assets/uubright-mark.svg',out/'assets/uubright-mark.svg')
 release=__import__('json').loads((out/'release-current.json').read_text())

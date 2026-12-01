@@ -1,6 +1,6 @@
 # uuBright Home and Frame Plus
 
-Canonical public site: https://photos.uubright.com/
+Canonical public site: https://home.uubright.com/
 Publisher: uuBright. Current information updated November 29, 2026.
 Exact download version, build, source commit, size, signing/notarization and hash: /release-current.json and /download/.
 
