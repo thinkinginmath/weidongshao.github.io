@@ -1,0 +1,39 @@
+{
+  "collection": "Woodland Walk",
+  "method": "Built-in OpenAI image generation",
+  "description": "AI-generated sample photos of fictional people. Capture dates and camera metadata are fixtures for demonstrating the application.",
+  "photos": [
+    {
+      "file": "media/woodland/01-woodland-portrait.jpg",
+      "sha256": "6ca9dd5e2f39dbdd8e139ee433f2a61c5891181c67b0f5c2ac9411a3ccd61ece",
+      "prompt": "Photorealistic natural lifestyle photograph for a photo-frame website. Candid young adult East Asian woman around 27 on a wooded park trail in Northern California, wearing a light rust-colored casual jacket over a cream top, dark shoulder-length hair, looking just past camera with a small relaxed smile, redwood and oak trees in early autumn, soft late afternoon sunlight, believable natural skin and texture, authentic family photo. Landscape 3:2 medium-wide crop showing her waist up, face and upper body clearly visible near frame center and with breathing room above to survive a portrait crop. A few muted green and amber leaves, softly blurred path behind her. Editorial documentary realism, no glam retouching, no text, no logos, no watermark."
+    },
+    {
+      "file": "media/woodland/02-woodland-portrait.jpg",
+      "sha256": "6137684eb919c6b751b6d7b084d97078e6e6113b7fa4256c3910d5cd30e9493a",
+      "prompt": "Create another authentic photo from the same short portrait burst as the reference. Preserve this fictional adult woman, rust jacket, cream sweater, woodland trail, dappled late afternoon light, general angle and 3:2 framing. Immediately after the original photo she glances toward her companion with a slightly broader smile. Small natural change to hand position and head angle. No text or watermark."
+    },
+    {
+      "file": "media/woodland/03-woodland-portrait.jpg",
+      "sha256": "6a9b8c2a720627ae70e7eef88ab211d89fb47e844beb572d3490793bf922298f",
+      "prompt": "Create a third photo from the same brief portrait burst as the reference. Preserve this fictional adult woman, clothes, trail, lighting and 3:2 framing. She looks down briefly with a shy smile as a soft breeze moves her hair. Tiny camera shift, authentic weekend snapshot. No text or watermark."
+    },
+    {
+      "file": "media/woodland/04-woodland-friends.jpg",
+      "sha256": "217618f998f8d7a841b88925787e80cde7f80257dcef2f938c0f8ac364eeeb6e",
+      "prompt": "Natural candid landscape photo from the same wooded park outing and lighting as the reference photograph. Same fictional adult woman in rust jacket and cream top, laughing with two adult friends on the trail as they pause for a quick casual group photo, warm late afternoon light, 3:2 horizontal, candid weekend snapshot with natural skin, no words, watermarks or identifiable brands."
+    },
+    {
+      "file": "media/woodland/05-woodland-trail.jpg",
+      "sha256": "9e7a357c30d1bd8e133bf456a795dece86b2f2d638c96c34357886da9f725ea2",
+      "prompt": "Photorealistic natural landscape snapshot from that same afternoon in a Northern California woodland park. Empty gently curving path in a redwood and oak grove, warm amber leaves, sun through the trees, a few soft shadows and a fallen branch beside the path. Horizontally framed 3:2, realistically photographed, colors match a candid weekend outing, no people, signs, words or watermark."
+    }
+  ],
+  "screenshotBuild": "2533",
+  "screenshots": [
+    "screenshots/library-woodland.jpg",
+    "screenshots/similar-shots-woodland.jpg",
+    "screenshots/frame-preview-woodland.jpg"
+  ],
+  "capture": "Captured from a signed uuBright Home build using a disposable local profile. The Similar shots screenshot shows the real app grouping the three sample takes. Frame Plus is shown at collection preview."
+}
