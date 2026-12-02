@@ -90,3 +90,22 @@ test('never expose an origin redirect', async (t) => {
   assert.equal(response.status, 502);
   assert.equal(response.headers.get('location'), null);
 });
+
+test('POST forwards an authenticated address from Cloudflare only', async (t) => {
+  const { createHmac } = await import('node:crypto');
+  const upstream = t.mock.method(globalThis, 'fetch', async () => new Response('{}'));
+  const path = '/frame/display/request';
+  await worker.fetch(new Request(home + path, {
+    method: 'POST', headers: {
+      'CF-Connecting-IP': '198.51.100.1',
+      'X-UuBright-Frame-Client': '192.0.2.1',
+      'X-UuBright-Frame-Signature': 'untrusted',
+    },
+  }), { FRAME_PROXY_KEY: 'secret' });
+  const headers = upstream.mock.calls[0].arguments[1].headers;
+  const address = headers.get('X-UuBright-Frame-Client');
+  const time = headers.get('X-UuBright-Frame-Time');
+  assert.equal(address, '198.51.100.1');
+  const expected = createHmac('sha256', 'secret').update([time, address, 'POST', path].join('\n')).digest('hex');
+  assert.equal(headers.get('X-UuBright-Frame-Signature'), expected);
+});
