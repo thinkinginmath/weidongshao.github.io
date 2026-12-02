@@ -50,6 +50,7 @@
 .frame-demo-screen .is-current{opacity:1}
 .frame-demo-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
 .frame-demo-toolbar strong{font-size:14px;color:var(--ink,#172e32)}
+.frame-demo-description{margin:0 0 6px;font-size:13px;color:var(--ink,#172e32)}
 .frame-demo-controls:not([hidden]){display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
 .frame-demo-controls button{min-width:36px;min-height:36px;padding:3px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#172e32;font:inherit;font-size:13px;cursor:pointer}
 .frame-demo-controls button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
