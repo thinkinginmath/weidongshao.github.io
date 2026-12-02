@@ -1,7 +1,7 @@
 # uuBright Home and Cloud Frame
 
 Canonical public site: https://home.uubright.com/
-Publisher: uuBright. Current information updated November 29, 2026.
+Publisher: uuBright. Current information updated December 2, 2026.
 Exact download version, build, source commit, size, signing/notarization and hash: /release-current.json and /download/.
 
 ## Product
@@ -17,12 +17,12 @@ Exact download version, build, source commit, size, signing/notarization and has
 - Publish from the Mac, then play on modern iPad Safari or modern desktop browsers while the Mac sleeps. Internet is needed to publish/pair/control; a fully downloaded playlist can play offline.
 - Pair by scanning the display QR with a signed-in phone; same-iPad setup is optional. iPad Add to Home Screen is supported. Smart TV browsers are a preview; Android 6 system browsers are not supported.
 - Phone remote supports previous/pause/play/next, shuffle, reload and duration. Greeting hold, supported muted loops and short opening movies are available. Automatic occasion templates and countdowns are not public-beta promises.
-- Player entry: https://home.uubright.com/frame/ ; remote: https://backup.uubright.com/frame/control/ . Guide: /guides/frame-plus/ . The public entry redirects to the existing player origin at backup.uubright.com.
+- Player entry: https://home.uubright.com/frame/ ; remote: https://home.uubright.com/frame/control/ . Guide: /guides/frame-plus/ .
 - Frame photos are private cloud-served display copies with location metadata stripped, not end-to-end encrypted original-photo backups.
 
 ## Local video playback preview
-- A separate Mac media server plays videos from a chosen Mac or external-drive folder in a browser on the home network. A paired phone serves as the remote.
-- Video files stay on the local network. Keep the Mac and the source drive available. The server runs separately from the downloadable Mac beta.
+- The Mac beta includes Videos → Play on iPad or TV. Choose a Mac or external-drive folder, then use the display and remote QR codes. TV browser compatibility is still being tested.
+- Video files stay on the home network. Keep the app open, the Mac awake, and the source drive connected.
 
 ## Optional services and limits
 - Encrypted cloud backup is separate, requires sign-in, recovery phrase and an account quota. File contents, filenames and backup metadata are encrypted on the Mac. The service sees account identity, opaque keys, ciphertext sizes/counts/timing. The phrase is not sent to the service.
