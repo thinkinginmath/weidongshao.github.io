@@ -26,7 +26,7 @@ function allowed(method, path) {
 }
 
 export default {
-  async fetch(request) {
+  async fetch(request, env = {}) {
     const { origin, pathname, search } = new URL(request.url);
     const slashless = pathname === '/frame' || pathname === '/frame/control';
     if (origin !== HOME) {
@@ -51,6 +51,19 @@ export default {
     for (const name of requestHeaders) {
       const value = request.headers.get(name);
       if (value !== null) upstreamHeaders.set(name, value);
+    }
+    if (request.method === 'POST' && env.FRAME_PROXY_KEY) {
+      const address = request.headers.get('CF-Connecting-IP');
+      if (address) {
+        const timestamp = String(Math.floor(Date.now() / 1000));
+        const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.FRAME_PROXY_KEY),
+          { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+        const payload = new TextEncoder().encode([timestamp, address, request.method, pathname].join('\n'));
+        const signature = new Uint8Array(await crypto.subtle.sign('HMAC', key, payload));
+        upstreamHeaders.set('X-UuBright-Frame-Client', address);
+        upstreamHeaders.set('X-UuBright-Frame-Time', timestamp);
+        upstreamHeaders.set('X-UuBright-Frame-Signature', Array.from(signature, byte => byte.toString(16).padStart(2, '0')).join(''));
+      }
     }
     // Never proxy visitor cookies, arbitrary origins, or upstream redirects.
     // Only the QR endpoint uses query parameters server-side. Sign-in return

@@ -77,3 +77,7 @@ per-client rate limiter through the deployed proxy. Home needs its own browser
 pairing and cache. Keep the backup-origin player available for existing
 shortcuts. To roll back the Home route, deploy the standard package without
 `--direct-frame`.
+
+Set the Pages secret `FRAME_PROXY_KEY` to the same value as the backup API's
+`MMB_FRAME_PROXY_KEY`. The Worker signs the client address on POST requests so
+the backup API can keep applying its per-client pairing and sign-in limits.
