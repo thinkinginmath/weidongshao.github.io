@@ -1,11 +1,11 @@
-# MyMedia Photos and Frame Plus
+# uuBright Home and Frame Plus
 
-Canonical public site: https://photos.uubright.com/
+Canonical public site: https://home.uubright.com/
 Publisher: uuBright. Current information updated November 29, 2026.
 Exact download version, build, source commit, size, signing/notarization and hash: /release-current.json and /download/.
 
 ## Product
-- MyMedia Photos is a local-first Mac beta for Apple Silicon, macOS 14+.
+- uuBright Home is a local-first Mac beta for Apple Silicon, macOS 14+.
 - Index Mac folders and external drives in place. Find by filename/date, recognized text and named people; face/text analysis runs on the Mac. Optional place-name lookup uses coordinates.
 - Collections keep references without moving originals. Organize has a preview and journaled undo. Exact duplicates and similar shots require human review; nothing is removed automatically.
 - Drive Backup copy verifies copied bytes by hash and writes a receipt. Check or restore verifies against the receipt. A rerun resumes matching work. Scope and exceptions matter; no safe-to-erase-phone claim.

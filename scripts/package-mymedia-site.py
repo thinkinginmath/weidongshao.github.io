@@ -1,8 +1,12 @@
-"""Create the photos.uubright.com direct-upload bundle from the canonical source."""
+"""Package the uuBright Home site for Cloudflare Pages."""
+import argparse
 from pathlib import Path
-import shutil,zipfile,sys
+import shutil,zipfile
 root=Path(__file__).resolve().parents[1]
-out=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else root/'artifacts/photos-site-current-beta'
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('output', nargs='?', type=Path, default=root/'artifacts/uubright-home-site')
+args = parser.parse_args()
+out=args.output.resolve()
 assert out!=root and out!=root/'docs/mymedia'
 if out.exists():shutil.rmtree(out)
 shutil.copytree(root/'docs/mymedia',out)
