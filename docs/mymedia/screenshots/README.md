@@ -6,4 +6,4 @@ Follow-up: library-varied.jpg and search-date.jpg use 20 distinct Unsplash/Picsu
 
 Duplicate review refreshed from main 7ca1c9e (PR #65), build 66 renderer. Stand-in groups use credited Unsplash photos, with three selected extra copies totaling a sample 34.3 MB. Selection bar contains count, Archive, Move to Trash and Clear selection; no people or collection controls. No originals were removed.
 
-Current beta (2026-11-29): `*-build2525.jpg` are genuine signed-app captures using the NASA sources in `../credits/current-beta-media.json`. The owner’s library/account were not used.
+Beta build 2525 (2026-11-29): `*-build2525.jpg` are genuine signed-app captures using the NASA sources in `../credits/current-beta-media.json`. The owner’s library/account were not used.
