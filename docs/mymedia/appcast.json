@@ -1,6 +1,6 @@
 {
-  "version": "0.2.0-beta.2",
-  "buildVersion": "2535",
+  "version": "0.2.0-beta.3",
+  "buildVersion": "2536",
   "url": "https://home.uubright.com/download/",
-  "notes": "Signed and notarized Mac beta with local video playback preview and phone remote. Cloud Frame remains free during beta. Manual download."
+  "notes": "Signed and notarized Mac beta with video thumbnails, 2\u00d72 fullscreen on compatible browsers, and optional Tailscale setup. Cloud Frame remains free during beta. Manual download."
 }
