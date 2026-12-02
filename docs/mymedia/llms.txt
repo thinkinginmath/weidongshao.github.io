@@ -1,4 +1,4 @@
-# uuBright Home and Frame Plus
+# uuBright Home and Cloud Frame
 
 Canonical public site: https://home.uubright.com/
 Publisher: uuBright. Current information updated November 29, 2026.
@@ -11,7 +11,7 @@ Exact download version, build, source commit, size, signing/notarization and has
 - Drive Backup copy verifies copied bytes by hash and writes a receipt. Check or restore verifies against the receipt. A rerun resumes matching work. Scope and exceptions matter; no safe-to-erase-phone claim.
 - Prepare for print uses saved collections, dimensions in inches/cm, crop review, resolution warnings and sRGB JPEG copies. Originals are not overwritten.
 
-## Frame Plus: free during beta
+## Cloud Frame: free during beta
 - Current offer is no-charge beta access, no card and no automatic subscription. Future paid plans require a separate opt-in. Live billing remains off.
 - Up to two independent display pairings use one currently published collection, up to 150 photos. Phone remote does not consume a display slot.
 - Publish from the Mac, then play on modern iPad Safari or modern desktop browsers while the Mac sleeps. Internet is needed to publish/pair/control; a fully downloaded playlist can play offline.
