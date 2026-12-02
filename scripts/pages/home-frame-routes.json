@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "include": [
+    "/frame",
+    "/frame/*",
+    "/phone/inbox.js",
+    "/v1/capabilities",
+    "/v1/auth/*",
+    "/v1/devices",
+    "/v1/devices/session/*",
+    "/v1/frame/*"
+  ],
+  "exclude": []
+}

@@ -53,3 +53,27 @@ presentation servers; the retained technical/work/math decks stay static.
 References:
 - https://docs.astro.build/en/guides/migrate-to-astro/from-jekyll/
 - https://docs.astro.build/en/guides/deploy/github/
+
+## Direct Frame player
+
+The default Pages package keeps redirecting to the backup host. To serve Frame,
+approval, and the phone remote directly on the Home origin, first stage the
+companion backup API change with `MMB_FRAME_HOME_ENABLED=1`, then package:
+
+```sh
+python3 scripts/package-mymedia-site.py --direct-frame artifacts/uubright-home-frame
+node --test scripts/pages/home-frame-worker.test.mjs
+```
+
+Deploy the output directory via Cloudflare Pages direct upload. The included
+`_worker.js` forwards only the listed Frame and sign-in operations to the
+backup host. QR approval and the web player stay on Home. Google and Apple
+continue to use the registered provider callback on the backup host.
+Other Pages hostnames still redirect Frame requests to the backup host.
+
+Before switching the public deployment, verify Home QR and same-device sign-in,
+playlist and media delivery, offline playback, the phone remote, and the
+per-client rate limiter through the deployed proxy. Home needs its own browser
+pairing and cache. Keep the backup-origin player available for existing
+shortcuts. To roll back the Home route, deploy the standard package without
+`--direct-frame`.
