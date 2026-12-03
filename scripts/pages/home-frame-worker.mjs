@@ -1,7 +1,14 @@
 // Frame only. The marketing site remains static and backup API routes are excluded.
 const HOME = 'https://home.uubright.com';
 const BACKUP = 'https://backup.uubright.com';
+const shareRoot = '/frame/share/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
+const shareMedia = new RegExp(`^${shareRoot}/(?:playlist|photo/[0-9a-f]{32}/[0-9a-f]{64})$`);
+const shareUnlock = new RegExp(`^${shareRoot}/unlock$`);
+const shareCookie = /^frame_share_session=[A-Za-z0-9_-]{43}$/;
 const readPaths = [
+  /^\/frame\/share\.(?:html|js|css)$/,
+  new RegExp(`^${shareRoot}(?:/info)?$`),
+  shareMedia,
   /^\/frame\/(?:index\.html|player\.(?:js|css)|sw\.js|manifest\.webmanifest|icon\.png|tv\.(?:html|js)|approve\.(?:html|js)|occasion\.js|remote\.js|sign-in\.js|guide\.(?:html|css))?$/,
   /^\/frame\/control\/(?:index\.html|controller\.(?:js|css)|manifest\.webmanifest)?$/,
   /^\/frame\/(?:playlist|photo\/[0-9a-f]{32}\/[0-9a-f]{64}|tv\/qr\/[A-Za-z0-9_-]{43})$/,
@@ -9,6 +16,7 @@ const readPaths = [
   /^\/v1\/(?:capabilities|frame\/tv\/[A-Za-z0-9_-]{43}|frame\/control\/displays(?:\/[12]\/commands\/[0-9a-f-]{36})?)$/,
 ];
 const writePaths = [
+  shareUnlock,
   /^\/frame\/(?:display\/request|tv\/request|tv\/status\/[A-Za-z0-9_-]{43}|pair|control\/poll)$/,
   /^\/v1\/(?:auth\/(?:authorize|token|email\/(?:start|verify))|devices(?:\/session\/(?:refresh|revoke))?)$/,
   /^\/v1\/frame\/(?:display\/lookup|tv\/[A-Za-z0-9_-]{43}|control\/displays\/[12]\/commands)$/,
@@ -25,12 +33,24 @@ function allowed(method, path) {
   return method === 'PATCH' && /^\/v1\/frame\/control\/displays\/[12]$/.test(path);
 }
 
+function unlockCookie(value, path) {
+  if (!value) return null;
+  const [pair, ...attributes] = value.split(';').map(part => part.trim());
+  if (!shareCookie.test(pair) || !attributes.includes(`Path=${path}`)) return null;
+  const maxAge = attributes.find(part => /^Max-Age=[1-9][0-9]{0,5}$/.test(part));
+  if (!maxAge || Number(maxAge.split('=')[1]) > 604800 || attributes.some(part => part.includes(','))) return null;
+  // Issue a host-only cookie for this Home share, irrespective of other upstream attributes.
+  return `${pair}; ${maxAge}; Path=${path}; HttpOnly; Secure; SameSite=Lax`;
+}
+
 export default {
   async fetch(request, env = {}) {
     const { origin, pathname, search } = new URL(request.url);
+    const isShare = pathname.startsWith('/frame/share/');
+    const unlocking = request.method === 'POST' && shareUnlock.test(pathname);
     const slashless = pathname === '/frame' || pathname === '/frame/control';
     if (origin !== HOME) {
-      if (request.method === 'GET' && (slashless || (pathname.startsWith('/frame/') && allowed('GET', pathname)))) {
+      if (!isShare && request.method === 'GET' && (slashless || (pathname.startsWith('/frame/') && allowed('GET', pathname)))) {
         return new Response(null, {
           status: 302,
           headers: { Location: BACKUP + pathname + (slashless ? '/' : '') + search, 'Cache-Control': 'private, no-store' },
@@ -45,27 +65,32 @@ export default {
     }
     if (!allowed(request.method, pathname)) return error(404, 'Frame route unavailable.');
     const caller = request.headers.get('Origin');
-    if (request.method !== 'GET' && caller && caller !== HOME) return error(403, 'Wrong Frame origin.');
+    if ((unlocking && caller !== HOME) || (request.method !== 'GET' && caller && caller !== HOME)) {
+      return error(403, 'Wrong Frame origin.');
+    }
+    const address = request.method === 'POST' ? request.headers.get('CF-Connecting-IP') : null;
+    if (unlocking && (!env.FRAME_PROXY_KEY || !address)) return error(503, 'Frame sharing is unavailable.');
 
     const upstreamHeaders = new Headers();
     for (const name of requestHeaders) {
+      if (isShare && name === 'authorization') continue;
       const value = request.headers.get(name);
       if (value !== null) upstreamHeaders.set(name, value);
     }
-    if (request.method === 'POST' && env.FRAME_PROXY_KEY) {
-      const address = request.headers.get('CF-Connecting-IP');
-      if (address) {
-        const timestamp = String(Math.floor(Date.now() / 1000));
-        const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.FRAME_PROXY_KEY),
-          { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-        const payload = new TextEncoder().encode([timestamp, address, request.method, pathname].join('\n'));
-        const signature = new Uint8Array(await crypto.subtle.sign('HMAC', key, payload));
-        upstreamHeaders.set('X-UuBright-Frame-Client', address);
-        upstreamHeaders.set('X-UuBright-Frame-Time', timestamp);
-        upstreamHeaders.set('X-UuBright-Frame-Signature', Array.from(signature, byte => byte.toString(16).padStart(2, '0')).join(''));
-      }
+    if (request.method === 'GET' && shareMedia.test(pathname)) {
+      const cookie = (request.headers.get('Cookie') || '').split(';').map(part => part.trim()).find(part => shareCookie.test(part));
+      if (cookie) upstreamHeaders.set('Cookie', cookie);
     }
-    // Never proxy visitor cookies, arbitrary origins, or upstream redirects.
+    if (address && env.FRAME_PROXY_KEY) {
+      const timestamp = String(Math.floor(Date.now() / 1000));
+      const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.FRAME_PROXY_KEY),
+        { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+      const payload = new TextEncoder().encode([timestamp, address, request.method, pathname].join('\n'));
+      const signature = new Uint8Array(await crypto.subtle.sign('HMAC', key, payload));
+      upstreamHeaders.set('X-UuBright-Frame-Client', address);
+      upstreamHeaders.set('X-UuBright-Frame-Time', timestamp);
+      upstreamHeaders.set('X-UuBright-Frame-Signature', Array.from(signature, byte => byte.toString(16).padStart(2, '0')).join(''));
+    }
     // Only the QR endpoint uses query parameters server-side. Sign-in return
     // codes stay in the browser and never go through the origin request.
     const query = pathname.startsWith('/frame/tv/qr/') ? search : '';
@@ -79,6 +104,11 @@ export default {
     for (const name of responseHeaders) {
       const value = upstream.headers.get(name);
       if (value !== null) headers.set(name, value);
+    }
+    if (unlocking && upstream.ok) {
+      const cookie = unlockCookie(upstream.headers.get('Set-Cookie'), pathname.slice(0, -'/unlock'.length));
+      if (!cookie) return error(502, 'Frame sharing is unavailable.');
+      headers.set('Set-Cookie', cookie);
     }
     return new Response(upstream.body, { status: upstream.status, headers });
   },
