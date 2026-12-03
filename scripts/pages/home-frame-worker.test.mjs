@@ -109,3 +109,60 @@ test('POST forwards an authenticated address from Cloudflare only', async (t) =>
   const expected = createHmac('sha256', 'secret').update([time, address, 'POST', path].join('\n')).digest('hex');
   assert.equal(headers.get('X-UuBright-Frame-Signature'), expected);
 });
+
+const sharePath = '/frame/share/123e4567-e89b-42d3-a456-426614174000';
+const session = 's'.repeat(43);
+const unlock = (headers = {}, environment = { FRAME_PROXY_KEY: 'secret' }) => worker.fetch(new Request(home + sharePath + '/unlock', {
+  method: 'POST', headers: { Origin: home, 'CF-Connecting-IP': '198.51.100.1', 'Content-Type': 'application/json', ...headers },
+  body: '{"code":"ABCD2345"}',
+}), environment);
+
+test('Home serves the complete share journey and confines its cookie', async (t) => {
+  const upstream = t.mock.method(globalThis, 'fetch', async (url) => new Response('{}', {
+    headers: { 'Set-Cookie': `frame_share_session=${session}; Path=${sharePath}; HttpOnly; Secure; SameSite=lax; Max-Age=90` },
+  }));
+  for (const path of [sharePath, sharePath + '/info', '/frame/share.js', '/frame/share.css', '/frame/share.html']) {
+    const response = await send(path, { headers: { Cookie: `site=private; frame_share_session=${session}` } });
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('location'), null);
+    assert.equal(response.headers.get('set-cookie'), null);
+    assert.equal(upstream.mock.calls.at(-1).arguments[0], backup + path);
+    assert.equal(upstream.mock.calls.at(-1).arguments[1].headers.get('Cookie'), null);
+  }
+
+  const response = await unlock({ Cookie: 'site=private' });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('Cache-Control'), 'private, no-store');
+  assert.equal(response.headers.get('Set-Cookie'),
+    `frame_share_session=${session}; Max-Age=90; Path=${sharePath}; HttpOnly; Secure; SameSite=Lax`);
+  const [unlockUrl, options] = upstream.mock.calls.at(-1).arguments;
+  assert.equal(unlockUrl, backup + sharePath + '/unlock');
+  assert.equal(options.headers.get('Cookie'), null);
+  assert.equal(options.headers.get('X-UuBright-Frame-Client'), '198.51.100.1');
+
+  for (const path of [sharePath + '/playlist', sharePath + '/photo/' + 'a'.repeat(32) + '/' + 'b'.repeat(64)]) {
+    const media = await send(path, { headers: {
+      Cookie: `site=private; frame_share_session=${session}; unrelated=private`, Authorization: 'Bearer unrelated',
+    } });
+    assert.equal(media.headers.get('Set-Cookie'), null);
+    assert.equal(media.headers.get('Cache-Control'), 'private, no-store');
+    const forwarded = upstream.mock.calls.at(-1).arguments[1].headers;
+    assert.equal(forwarded.get('Cookie'), `frame_share_session=${session}`);
+    assert.equal(forwarded.get('Authorization'), null);
+  }
+});
+
+test('share unlock fails closed for a wrong origin, missing signing key, and unexpected cookie', async (t) => {
+  const upstream = t.mock.method(globalThis, 'fetch', async () => new Response('{}', {
+    headers: { 'Set-Cookie': `frame_share_session=${session}; Path=/frame; Max-Age=90; Domain=uubright.com` },
+  }));
+  assert.equal((await unlock({ Origin: 'https://example.test' })).status, 403);
+  assert.equal((await unlock({}, {})).status, 503);
+  assert.equal((await send('/v1/frame/shares', { method: 'POST', headers: { Origin: home } })).status, 404);
+  assert.equal((await send(sharePath + '/email/start', { method: 'POST', headers: { Origin: home } })).status, 404);
+  assert.equal((await worker.fetch(new Request('https://photos.uubright.com' + sharePath))).status, 404);
+  assert.equal(upstream.mock.callCount(), 0);
+  const rejected = await unlock();
+  assert.equal(rejected.status, 502);
+  assert.equal(rejected.headers.get('Set-Cookie'), null);
+});

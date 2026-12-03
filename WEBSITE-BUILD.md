@@ -81,3 +81,16 @@ shortcuts. To roll back the Home route, deploy the standard package without
 Set the Pages secret `FRAME_PROXY_KEY` to the same value as the backup API's
 `MMB_FRAME_PROXY_KEY`. The Worker signs the client address on POST requests so
 the backup API can keep applying its per-client pairing and sign-in limits.
+
+### Temporary share links
+
+The direct Frame package also serves the temporary share page, code entry,
+playlist, and photo requests on Home. Its Worker forwards a share session
+cookie only on protected playback routes. The Backup API checks that session
+and serves the JPEG.
+
+Deploy the direct Frame package with `FRAME_PROXY_KEY` configured before
+enabling `MMB_FRAME_SHARE_HOME_ENABLED=1` in the Backup API. Test a new Home
+link with an access code and refresh the unlocked page to confirm the cookie
+is saved on Home. Previously issued Backup links keep their original address
+and follow the Backup API's existing-session rules.
