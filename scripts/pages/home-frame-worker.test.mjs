@@ -10,7 +10,7 @@ test('only allowlisted methods and routes reach the backup service', async (t) =
   const upstream = t.mock.method(globalThis, 'fetch', async () => new Response('unexpected'));
   for (const [method, path, status] of [
     ['GET', '/v1/auth/callback?code=private', 404],
-    ['GET', '/v1/account', 404],
+    ['GET', '/v1/account/identities', 404],
     ['GET', '/v1/frame/displays', 404],
     ['PUT', '/v1/frame/stage', 404],
     ['POST', '/frame/pair/other', 404],
@@ -165,4 +165,36 @@ test('share unlock fails closed for a wrong origin, missing signing key, and une
   const rejected = await unlock();
   assert.equal(rejected.status, 502);
   assert.equal(rejected.headers.get('Set-Cookie'), null);
+});
+
+test('temporary uploads and Keep forward only their required headers and private cookie', async (t) => {
+  const upstream = t.mock.method(globalThis, 'fetch', async () => new Response('{}', {
+    headers: { 'Content-Disposition': 'attachment; filename="photos.zip"' },
+  }));
+  const uploadPath = '/frame/guest/shares/123e4567-e89b-42d3-a456-426614174000/photos';
+  const headers = { Origin: home, 'CF-Connecting-IP': '198.51.100.1', Authorization: 'Bearer account',
+    'X-Guest-Upload-Token': 'creator-token', 'X-Guest-Filename': 'test.jpg',
+    Cookie: `site=secret; frame_share_session=${session}` };
+  const write = (path, overrides = {}) => worker.fetch(new Request(home + path, {
+    method: 'POST', headers: { ...headers, ...overrides },
+  }), { FRAME_PROXY_KEY: 'secret' });
+  assert.equal((await write(uploadPath, { Origin: 'https://example.test' })).status, 403);
+  assert.equal((await write(uploadPath)).status, 200);
+  let forwarded = upstream.mock.calls.at(-1).arguments[1].headers;
+  assert.equal(forwarded.get('Authorization'), 'Bearer account');
+  assert.equal(forwarded.get('X-Guest-Upload-Token'), 'creator-token');
+  assert.equal(forwarded.get('X-Guest-Filename'), 'test.jpg');
+  assert.equal(forwarded.get('Cookie'), null);
+  assert.ok(forwarded.get('X-UuBright-Frame-Signature'));
+
+  assert.equal((await write(sharePath + '/keep')).status, 200);
+  forwarded = upstream.mock.calls.at(-1).arguments[1].headers;
+  assert.equal(forwarded.get('Authorization'), 'Bearer account');
+  assert.equal(forwarded.get('X-Guest-Upload-Token'), null);
+  assert.equal(forwarded.get('Cookie'), `frame_share_session=${session}`);
+  const zip = await send(sharePath + '/originals.zip', { headers });
+  assert.equal(zip.headers.get('Content-Disposition'), 'attachment; filename="photos.zip"');
+  assert.equal((await send('/frame/guest-attribution.js')).status, 200);
+  assert.equal((await send('/v1/cloud-library/token')).status, 404);
+  assert.equal((await write('/v1/cloud-library/library-id/photos')).status, 404);
 });
