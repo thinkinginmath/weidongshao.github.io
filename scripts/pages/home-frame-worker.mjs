@@ -3,12 +3,21 @@ const HOME = 'https://home.uubright.com';
 const BACKUP = 'https://backup.uubright.com';
 const shareRoot = '/frame/share/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 const shareMedia = new RegExp(`^${shareRoot}/(?:playlist|photo/[0-9a-f]{32}/[0-9a-f]{64})$`);
+const guestOwnerRoot = '/frame/guest/shares/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
+const recipientZip = new RegExp(`^${shareRoot}/originals\\.zip$`);
+const recipientKeep = new RegExp(`^${shareRoot}/keep$`);
+const recipientReport = new RegExp(`^${shareRoot}/report$`);
+const guestOwnerZip = new RegExp(`^${guestOwnerRoot}/originals\\.zip$`);
+const guestOwnerWrite = new RegExp(`^${guestOwnerRoot}/(?:photos|publish|keep)$`);
+const guestOwnerDelete = new RegExp(`^${guestOwnerRoot}$`);
 const shareUnlock = new RegExp(`^${shareRoot}/unlock$`);
 const shareCookie = /^frame_share_session=[A-Za-z0-9_-]{43}$/;
 const readPaths = [
   /^\/frame\/share\.(?:html|js|css)$/,
   new RegExp(`^${shareRoot}(?:/info)?$`),
-  shareMedia,
+  shareMedia, recipientZip, guestOwnerZip,
+  /^\/frame\/guest(?:\.html|\.js|\.css|-attribution\.js|\/shares)?$/,
+  /^\/v1\/account$/,
   /^\/frame\/(?:index\.html|player\.(?:js|css)|sw\.js|manifest\.webmanifest|icon\.png|tv\.(?:html|js)|approve\.(?:html|js)|occasion\.js|remote\.js|sign-in\.js|guide\.(?:html|css))?$/,
   /^\/frame\/control\/(?:index\.html|controller\.(?:js|css)|manifest\.webmanifest)?$/,
   /^\/frame\/(?:playlist|photo\/[0-9a-f]{32}\/[0-9a-f]{64}|tv\/qr\/[A-Za-z0-9_-]{43})$/,
@@ -16,13 +25,15 @@ const readPaths = [
   /^\/v1\/(?:capabilities|frame\/tv\/[A-Za-z0-9_-]{43}|frame\/control\/displays(?:\/[12]\/commands\/[0-9a-f-]{36})?)$/,
 ];
 const writePaths = [
-  shareUnlock,
+  shareUnlock, recipientKeep, recipientReport, guestOwnerWrite,
+  /^\/frame\/guest\/shares$/,
+  /^\/v1\/(?:guest\/events|cloud-library\/token)$/,
   /^\/frame\/(?:display\/request|tv\/request|tv\/status\/[A-Za-z0-9_-]{43}|pair|control\/poll)$/,
   /^\/v1\/(?:auth\/(?:authorize|token|email\/(?:start|verify))|devices(?:\/session\/(?:refresh|revoke))?)$/,
   /^\/v1\/frame\/(?:display\/lookup|tv\/[A-Za-z0-9_-]{43}|control\/displays\/[12]\/commands)$/,
 ];
-const requestHeaders = ['accept', 'authorization', 'content-type', 'idempotency-key', 'x-mymedia-frame-protocol', 'range'];
-const responseHeaders = ['accept-ranges', 'content-range', 'content-type', 'content-security-policy',
+const requestHeaders = ['accept', 'authorization', 'content-type', 'idempotency-key', 'x-mymedia-frame-protocol', 'range', 'x-guest-upload-token', 'x-guest-filename'];
+const responseHeaders = ['accept-ranges', 'content-range', 'content-type', 'content-disposition', 'content-security-policy',
   'referrer-policy', 'retry-after', 'www-authenticate', 'x-content-type-options', 'x-mymedia-frame-access',
   'x-mymedia-frame-beta'];
 const error = (status, message) => new Response(message, { status, headers: { 'Cache-Control': 'private, no-store' } });
@@ -30,6 +41,7 @@ const error = (status, message) => new Response(message, { status, headers: { 'C
 function allowed(method, path) {
   if (method === 'GET') return readPaths.some(pattern => pattern.test(path));
   if (method === 'POST') return writePaths.some(pattern => pattern.test(path));
+  if (method === 'DELETE') return guestOwnerDelete.test(path);
   return method === 'PATCH' && /^\/v1\/frame\/control\/displays\/[12]$/.test(path);
 }
 
@@ -48,6 +60,10 @@ export default {
     const { origin, pathname, search } = new URL(request.url);
     const isShare = pathname.startsWith('/frame/share/');
     const unlocking = request.method === 'POST' && shareUnlock.test(pathname);
+    const guestWrite = request.method === 'POST' && (
+      recipientKeep.test(pathname) || recipientReport.test(pathname) || guestOwnerWrite.test(pathname) ||
+      pathname === '/frame/guest/shares' || pathname === '/v1/guest/events'
+    );
     const slashless = pathname === '/frame' || pathname === '/frame/control';
     if (origin !== HOME) {
       if (!isShare && request.method === 'GET' && (slashless || (pathname.startsWith('/frame/') && allowed('GET', pathname)))) {
@@ -65,19 +81,22 @@ export default {
     }
     if (!allowed(request.method, pathname)) return error(404, 'Frame route unavailable.');
     const caller = request.headers.get('Origin');
-    if ((unlocking && caller !== HOME) || (request.method !== 'GET' && caller && caller !== HOME)) {
+    if (((unlocking || guestWrite) && caller !== HOME) || (request.method !== 'GET' && caller && caller !== HOME)) {
       return error(403, 'Wrong Frame origin.');
     }
     const address = request.method === 'POST' ? request.headers.get('CF-Connecting-IP') : null;
-    if (unlocking && (!env.FRAME_PROXY_KEY || !address)) return error(503, 'Frame sharing is unavailable.');
+    if ((unlocking || guestWrite) && (!env.FRAME_PROXY_KEY || !address)) return error(503, 'Frame sharing is unavailable.');
 
     const upstreamHeaders = new Headers();
     for (const name of requestHeaders) {
-      if (isShare && name === 'authorization') continue;
+      if (isShare && name === 'authorization' && !recipientZip.test(pathname) && !recipientKeep.test(pathname)) continue;
+      if (name.startsWith('x-guest-') && !guestOwnerZip.test(pathname) &&
+          !guestOwnerWrite.test(pathname) && !guestOwnerDelete.test(pathname)) continue;
       const value = request.headers.get(name);
       if (value !== null) upstreamHeaders.set(name, value);
     }
-    if (request.method === 'GET' && shareMedia.test(pathname)) {
+    if ((request.method === 'GET' && (shareMedia.test(pathname) || recipientZip.test(pathname))) ||
+        (request.method === 'POST' && recipientKeep.test(pathname))) {
       const cookie = (request.headers.get('Cookie') || '').split(';').map(part => part.trim()).find(part => shareCookie.test(part));
       if (cookie) upstreamHeaders.set('Cookie', cookie);
     }
