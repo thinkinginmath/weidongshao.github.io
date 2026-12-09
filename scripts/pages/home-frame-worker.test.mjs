@@ -239,6 +239,19 @@ test('temporary uploads and Keep forward only their required headers and private
   assert.equal((await write('/v1/cloud-library/library-id/photos')).status, 404);
 });
 
+test('Home forwards only the published guest composer font', async (t) => {
+  const upstream = t.mock.method(globalThis, 'fetch', async () =>
+    new Response('font', { headers: { 'Content-Type': 'font/woff2' } }));
+  const path = '/frame/guest-font/Fraunces-600.woff2';
+  const response = await send(path);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('Content-Type'), 'font/woff2');
+  assert.equal(upstream.mock.calls[0].arguments[0], backup + path);
+  assert.equal((await send('/frame/guest-font/other.woff2')).status, 404);
+  assert.equal((await send(path, { method: 'POST' })).status, 404);
+  assert.equal(upstream.mock.callCount(), 1);
+});
+
 test('Home forwards the place script and only signed same-origin place POSTs', async (t) => {
   const upstream = t.mock.method(globalThis, 'fetch', async () => new Response('{"places":[]}'));
   const path = '/frame/guest/places';
