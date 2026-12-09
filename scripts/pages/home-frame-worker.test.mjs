@@ -91,6 +91,28 @@ test('never expose an origin redirect', async (t) => {
   assert.equal(response.headers.get('location'), null);
 });
 
+test('Home serves the share sign-in return and versioned legal pages over GET', async (t) => {
+  const upstream = t.mock.method(globalThis, 'fetch', async () => new Response('page'));
+  for (const [path, forwarded] of [
+    ['/frame/share/return?code=private&state=private', '/frame/share/return'],
+    ['/frame/share/return.js', '/frame/share/return.js'],
+    ['/frame/legal/terms?v=2026-12-08&code=private', '/frame/legal/terms?v=2026-12-08'],
+    ['/frame/legal/privacy?v=old-draft', '/frame/legal/privacy?v=old-draft'],
+    ['/frame/legal/privacy?v=%3Cinvalid%3E', '/frame/legal/privacy'],
+    ['/frame/legal.css', '/frame/legal.css'],
+  ]) {
+    const result = await send(path, { headers: { Cookie: 'site=private' } });
+    assert.equal(result.status, 200);
+    assert.equal(result.headers.get('Cache-Control'), 'private, no-store');
+    const [url, request] = upstream.mock.calls.at(-1).arguments;
+    assert.equal(url, backup + forwarded);
+    assert.equal(request.headers.get('Cookie'), null);
+  }
+  assert.equal((await send('/frame/legal/other')).status, 404);
+  assert.equal((await send('/frame/share/return', { method: 'POST' })).status, 404);
+  assert.equal(upstream.mock.callCount(), 6);
+});
+
 test('POST forwards an authenticated address from Cloudflare only', async (t) => {
   const { createHmac } = await import('node:crypto');
   const upstream = t.mock.method(globalThis, 'fetch', async () => new Response('{}'));
