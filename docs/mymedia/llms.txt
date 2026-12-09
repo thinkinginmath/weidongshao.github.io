@@ -1,8 +1,13 @@
 # uuBright Home and Cloud Frame
 
 Canonical public site: https://home.uubright.com/
-Publisher: uuBright. Current information updated December 2, 2026.
-Exact download version, build, source commit, size, signing/notarization and hash: /release-current.json and /download/.
+Publisher: uuBright. Current information updated December 9, 2026.
+## Official sources
+- [Mac beta download and release notes](https://home.uubright.com/download/)
+- [Current build, requirements, and SHA-256](https://home.uubright.com/release-current.json)
+- [Product capabilities and limits](https://home.uubright.com/product-facts/)
+- [Cloud Frame setup and troubleshooting](https://home.uubright.com/guides/frame-plus/)
+- [Privacy](https://home.uubright.com/privacy/)
 
 ## Product
 - uuBright Home is a local-first Mac beta for Apple Silicon, macOS 14+.
@@ -17,7 +22,7 @@ Exact download version, build, source commit, size, signing/notarization and has
 - Publish from the Mac, then play on modern iPad Safari or modern desktop browsers while the Mac sleeps. Internet is needed to publish/pair/control; a fully downloaded playlist can play offline.
 - Pair by scanning the display QR with a signed-in phone; same-iPad setup is optional. iPad Add to Home Screen is supported. Smart TV browsers are a preview; Android 6 system browsers are not supported.
 - Phone remote supports previous/pause/play/next, shuffle, reload and duration. Greeting hold, supported muted loops and short opening movies are available. Automatic occasion templates and countdowns are not public-beta promises.
-- Player entry: https://home.uubright.com/frame/ ; remote: https://home.uubright.com/frame/control/ . Guide: /guides/frame-plus/ .
+- Player entry: https://home.uubright.com/frame/ ; remote: https://home.uubright.com/frame/control/ . Guide: https://home.uubright.com/guides/frame-plus/ .
 - Frame photos are private cloud-served display copies with location metadata stripped, not end-to-end encrypted original-photo backups.
 
 ## Local video playback preview
@@ -32,4 +37,4 @@ Exact download version, build, source commit, size, signing/notarization and has
 - Cloud catalog recovery/retention protection in pending development, original-deletion-after-backup and broad TV support must not be advertised as accepted public-beta capabilities.
 - No public prices, native iPad/phone apps, hardware frame or permanent free cloud-storage promise.
 
-Help: support@uubright.com . Privacy: /privacy/ . Beta details: /product-facts/ .
+Help: support@uubright.com .
