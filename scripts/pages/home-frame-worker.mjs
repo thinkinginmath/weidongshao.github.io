@@ -41,6 +41,23 @@ const responseHeaders = ['accept-ranges', 'content-range', 'content-type', 'cont
   'x-mymedia-frame-beta'];
 const error = (status, message) => new Response(message, { status, headers: { 'Cache-Control': 'private, no-store' } });
 
+async function missingRoute(request, env, { origin, pathname }) {
+  const headers = { 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer',
+    'X-Content-Type-Options': 'nosniff' };
+  if (pathname === '/v1' || pathname.startsWith('/v1/')) {
+    return Response.json({ detail: 'Not Found' }, { status: 404, headers });
+  }
+  const acceptsHtml = request.headers.get('Accept')?.split(',').some(value => value.split(';', 1)[0].trim() === 'text/html');
+  if ((request.method === 'GET' || request.method === 'HEAD') && acceptsHtml && env.ASSETS) {
+    const page = await env.ASSETS.fetch(new URL('/404', origin)).catch(() => null);
+    if (page?.headers.get('Content-Type')?.startsWith('text/html')) {
+      return new Response(request.method === 'HEAD' ? null : page.body,
+        { status: 404, headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8', Vary: 'Accept' } });
+    }
+  }
+  return error(404, 'Frame route unavailable.');
+}
+
 function allowed(method, path) {
   if (method === 'GET') return readPaths.some(pattern => pattern.test(path));
   if (method === 'POST') return writePaths.some(pattern => pattern.test(path));
@@ -60,7 +77,8 @@ function unlockCookie(value, path) {
 
 export default {
   async fetch(request, env = {}) {
-    const { origin, pathname, search } = new URL(request.url);
+    const url = new URL(request.url);
+    const { origin, pathname, search } = url;
     const isShare = pathname.startsWith('/frame/share/');
     const unlocking = request.method === 'POST' && shareUnlock.test(pathname);
     const guestWrite = request.method === 'POST' && (
@@ -75,14 +93,14 @@ export default {
           headers: { Location: BACKUP + pathname + (slashless ? '/' : '') + search, 'Cache-Control': 'private, no-store' },
         });
       }
-      return error(404, 'Frame route unavailable.');
+      return missingRoute(request, env, url);
     }
     if (request.method === 'GET' && slashless) {
       return new Response(null, {
         status: 308, headers: { Location: pathname + '/' + search, 'Cache-Control': 'private, no-store' },
       });
     }
-    if (!allowed(request.method, pathname)) return error(404, 'Frame route unavailable.');
+    if (!allowed(request.method, pathname)) return missingRoute(request, env, url);
     const caller = request.headers.get('Origin');
     if (((unlocking || guestWrite) && caller !== HOME) || (request.method !== 'GET' && caller && caller !== HOME)) {
       return error(403, 'Wrong Frame origin.');

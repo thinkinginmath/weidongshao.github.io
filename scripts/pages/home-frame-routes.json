@@ -4,14 +4,8 @@
     "/frame",
     "/frame/*",
     "/phone/inbox.js",
-    "/v1/capabilities",
-    "/v1/account",
-    "/v1/cloud-library/token",
-    "/v1/guest/events",
-    "/v1/auth/*",
-    "/v1/devices",
-    "/v1/devices/session/*",
-    "/v1/frame/*"
+    "/v1",
+    "/v1/*"
   ],
   "exclude": []
 }

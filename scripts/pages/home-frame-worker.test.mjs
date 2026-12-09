@@ -91,6 +91,24 @@ test('never expose an origin redirect', async (t) => {
   assert.equal(response.headers.get('location'), null);
 });
 
+test('missing browser pages use the branded 404 and unknown API routes stay JSON', async (t) => {
+  const upstream = t.mock.method(globalThis, 'fetch', async () => new Response('unexpected'));
+  const assets = { fetch: t.mock.fn(async (url) => {
+    assert.equal(String(url), home + '/404');
+    return new Response('<h1>Page not found</h1>', { headers: { 'Content-Type': 'text/html' } });
+  }) };
+  const request = path => new Request(home + path, { headers: { Accept: 'text/html' } });
+  const page = await worker.fetch(request('/frame/no-such-page'), { ASSETS: assets });
+  assert.equal(page.status, 404);
+  assert.match(page.headers.get('Content-Type'), /^text\/html/);
+  assert.match(await page.text(), /Page not found/);
+  const api = await worker.fetch(request('/v1/no-such-route'), { ASSETS: assets });
+  assert.equal(api.status, 404);
+  assert.deepEqual(await api.json(), { detail: 'Not Found' });
+  assert.equal(assets.fetch.mock.callCount(), 1);
+  assert.equal(upstream.mock.callCount(), 0);
+});
+
 test('Home serves the share sign-in return and versioned legal pages over GET', async (t) => {
   const upstream = t.mock.method(globalThis, 'fetch', async () => new Response('page'));
   for (const [path, forwarded] of [
