@@ -12,8 +12,11 @@ const guestOwnerWrite = new RegExp(`^${guestOwnerRoot}/(?:photos|publish|keep)$`
 const guestOwnerDelete = new RegExp(`^${guestOwnerRoot}$`);
 const shareUnlock = new RegExp(`^${shareRoot}/unlock$`);
 const shareCookie = /^frame_share_session=[A-Za-z0-9_-]{43}$/;
+const legalPage = /^\/frame\/legal\/(?:terms|privacy)$/;
 const readPaths = [
   /^\/frame\/share\.(?:html|js|css)$/,
+  /^\/frame\/share\/return(?:\.js)?$/,
+  legalPage, /^\/frame\/legal\.css$/,
   new RegExp(`^${shareRoot}(?:/info)?$`),
   shareMedia, recipientZip, guestOwnerZip,
   /^\/frame\/guest(?:\.html|\.js|\.css|-attribution\.js|\/shares)?$/,
@@ -110,9 +113,12 @@ export default {
       upstreamHeaders.set('X-UuBright-Frame-Time', timestamp);
       upstreamHeaders.set('X-UuBright-Frame-Signature', Array.from(signature, byte => byte.toString(16).padStart(2, '0')).join(''));
     }
-    // Only the QR endpoint uses query parameters server-side. Sign-in return
-    // codes stay in the browser and never go through the origin request.
-    const query = pathname.startsWith('/frame/tv/qr/') ? search : '';
+    // Sign-in return codes stay in the browser. The legal pages only need v.
+    let query = pathname.startsWith('/frame/tv/qr/') ? search : '';
+    if (legalPage.test(pathname)) {
+      const version = new URLSearchParams(search).get('v') ?? '';
+      if (/^[A-Za-z0-9._-]{1,40}$/.test(version)) query = '?v=' + version;
+    }
     const upstream = await fetch(BACKUP + pathname + query, {
       method: request.method, headers: upstreamHeaders, body: request.body, redirect: 'manual',
       cf: { cacheEverything: false, cacheTtl: -1 },
