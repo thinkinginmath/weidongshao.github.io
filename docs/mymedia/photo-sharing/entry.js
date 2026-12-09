@@ -1,0 +1,21 @@
+// Match the creator's campaign token format and keep the target fixed.
+const campaignFields = {
+  utm_source: /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/,
+  utm_medium: /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/,
+  utm_campaign: /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/,
+  utm_content: /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/,
+  ref: /^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$/,
+};
+const query = new URLSearchParams(location.search);
+const creator = new URL('https://home.uubright.com/frame/guest');
+
+for (const [field, pattern] of Object.entries(campaignFields)) {
+  const values = query.getAll(field);
+  if (values.length === 1 && pattern.test(values[0])) {
+    creator.searchParams.set(field, values[0]);
+  }
+}
+
+for (const link of document.querySelectorAll('[data-share-entry]')) {
+  link.href = creator.href;
+}
