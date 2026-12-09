@@ -16,7 +16,7 @@ const legalPage = /^\/frame\/legal\/(?:terms|privacy)$/;
 const readPaths = [
   /^\/frame\/share\.(?:html|js|css)$/,
   /^\/frame\/share\/return(?:\.js)?$/,
-  legalPage, /^\/frame\/legal\.css$/,
+  legalPage, /^\/frame\/(?:legal\.css|place-names\.js)$/,
   new RegExp(`^${shareRoot}(?:/info)?$`),
   shareMedia, recipientZip, guestOwnerZip,
   /^\/frame\/guest(?:\.html|\.js|\.css|-attribution\.js|\/shares)?$/,
@@ -29,7 +29,7 @@ const readPaths = [
 ];
 const writePaths = [
   shareUnlock, recipientKeep, recipientReport, guestOwnerWrite,
-  /^\/frame\/guest\/shares$/,
+  /^\/frame\/guest\/(?:shares|places)$/,
   /^\/v1\/(?:guest\/events|cloud-library\/token)$/,
   /^\/frame\/(?:display\/request|tv\/request|tv\/status\/[A-Za-z0-9_-]{43}|pair|control\/poll)$/,
   /^\/v1\/(?:auth\/(?:authorize|token|email\/(?:start|verify))|devices(?:\/session\/(?:refresh|revoke))?)$/,
@@ -83,7 +83,7 @@ export default {
     const unlocking = request.method === 'POST' && shareUnlock.test(pathname);
     const guestWrite = request.method === 'POST' && (
       recipientKeep.test(pathname) || recipientReport.test(pathname) || guestOwnerWrite.test(pathname) ||
-      pathname === '/frame/guest/shares' || pathname === '/v1/guest/events'
+      pathname === '/frame/guest/shares' || pathname === '/frame/guest/places' || pathname === '/v1/guest/events'
     );
     const slashless = pathname === '/frame' || pathname === '/frame/control';
     if (origin !== HOME) {
