@@ -29,6 +29,10 @@ Publisher: uuBright. Current information updated December 9, 2026.
 - The Mac beta includes Videos → Play on iPad or TV. Choose a Mac or external-drive folder, then use the display and remote QR codes. TV browser compatibility is still being tested.
 - Video files stay on the home network. Keep the app open, the Mac awake, and the source drive connected.
 
+## Temporary photo sharing and Cloud Library
+- [Temporary photo sharing](https://home.uubright.com/frame/guest) is in beta. The sender signs in, chooses 12 or 24 hours, and sends the link and access code. Recipients can view in a browser without an account.
+- [Cloud Library](https://home.uubright.com/library/) is a private pilot. Publish photos from a chosen Mac folder, browse online, organize albums, and send an album to Cloud Frame. Cloud Library publishing does not create a backup.
+
 ## Optional services and limits
 - Encrypted cloud backup is separate, requires sign-in, recovery phrase and an account quota. File contents, filenames and backup metadata are encrypted on the Mac. The service sees account identity, opaque keys, ciphertext sizes/counts/timing. The phrase is not sent to the service.
 - Google, Apple and email identities are explicitly linked, never automatically merged by email.
