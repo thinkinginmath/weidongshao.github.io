@@ -238,3 +238,22 @@ test('temporary uploads and Keep forward only their required headers and private
   assert.equal((await send('/v1/cloud-library/token')).status, 404);
   assert.equal((await write('/v1/cloud-library/library-id/photos')).status, 404);
 });
+
+test('Home forwards the place script and only signed same-origin place POSTs', async (t) => {
+  const upstream = t.mock.method(globalThis, 'fetch', async () => new Response('{"places":[]}'));
+  const path = '/frame/guest/places';
+  const parameters = { method: 'POST', body: '{"query":"San Jose"}' };
+  const headers = { Origin: home, 'CF-Connecting-IP': '198.51.100.1', Authorization: 'Bearer account',
+    'Content-Type': 'application/json', Cookie: 'private=cookie' };
+  const environment = { FRAME_PROXY_KEY: 'secret' };
+  assert.equal((await send('/frame/place-names.js')).status, 200);
+  assert.equal((await send(path)).status, 404);
+  assert.equal((await worker.fetch(new Request(home + path, { ...parameters, headers: { ...headers, Origin: 'https://example.test' } }), environment)).status, 403);
+  assert.equal((await worker.fetch(new Request(home + path, { ...parameters, headers }), {})).status, 503);
+  assert.equal((await worker.fetch(new Request(home + path, { ...parameters, headers }), environment)).status, 200);
+  const [url, forwarded] = upstream.mock.calls.at(-1).arguments;
+  assert.equal(url, backup + path);
+  assert.equal(forwarded.headers.get('Authorization'), 'Bearer account');
+  assert.equal(forwarded.headers.get('Cookie'), null);
+  assert.ok(forwarded.headers.get('X-UuBright-Frame-Signature'));
+});
