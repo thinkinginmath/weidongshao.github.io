@@ -20,6 +20,7 @@ const readPaths = [
   new RegExp(`^${shareRoot}(?:/info)?$`),
   shareMedia, recipientZip, guestOwnerZip,
   /^\/frame\/guest(?:\.html|\.js|\.css|-attribution\.js|\/shares)?$/,
+  /^\/frame\/guest-font\/Fraunces-600\.woff2$/,
   /^\/v1\/account$/,
   /^\/frame\/(?:index\.html|player\.(?:js|css)|sw\.js|manifest\.webmanifest|icon\.png|tv\.(?:html|js)|approve\.(?:html|js)|occasion\.js|remote\.js|sign-in\.js|guide\.(?:html|css))?$/,
   /^\/frame\/control\/(?:index\.html|controller\.(?:js|css)|manifest\.webmanifest)?$/,
