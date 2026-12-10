@@ -17,5 +17,11 @@
     "markdown-it": "15.0.3",
     "sass": "1.107.1",
     "yaml": "2.9.1"
+  },
+  "overrides": {
+    "svgo": {
+      "css-select": "7.0.0",
+      "css-what": "8.1.0"
+    }
   }
 }
