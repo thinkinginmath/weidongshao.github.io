@@ -22,7 +22,7 @@ const member = `${album}/photos/${id}`;
 const galleryAsset = /^\/library\/(?:index\.html|gallery\.(?:js|css))?$/;
 const libraryList = new RegExp(`^(?:${library}|${album})/photos$`);
 const libraryMethods = {
-  GET: new RegExp(`^(?:${libraryRoot}|${library}/(?:albums|frame-displays)|${library}/photos/${id}/(?:thumbnail|original|sources))$`),
+  GET: new RegExp(`^(?:${libraryRoot}|${library}/(?:albums|frame-displays)|${library}/photos/${id}/(?:thumbnail|original|display|sources))$`),
   POST: new RegExp(`^(?:${library}/albums|${album}/frame)$`),
   PUT: new RegExp(`^(?:${library}/albums/order|${album}/photos/order|${member})$`),
   PATCH: new RegExp(`^(?:${album}|${library}/photos/${id}/date)$`),
