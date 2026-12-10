@@ -314,7 +314,17 @@ test('Home keeps the gallery on its own origin and proxies only gallery operatio
     ['POST', library + '/albums'], ['PUT', album + '/photos/' + photo],
     ['PATCH', library + '/photos/' + photo + '/date'], ['DELETE', album],
   ]) assert.equal((await send(path, { method, headers: bearer })).status, 200, method + ' ' + path);
+  const displayPath = library + '/photos/' + photo + '/display';
+  const display = await send(displayPath, { headers: bearer });
+  assert.equal(display.status, 200);
+  assert.equal(display.headers.get('Cache-Control'), 'private, no-store');
+  const [displayUrl, displayInit] = upstream.mock.calls.at(-1).arguments;
+  assert.equal(displayUrl, backup + displayPath);
+  assert.equal(displayInit.headers.get('Authorization'), 'Bearer gallery-token');
+  assert.equal(displayInit.headers.get('Cookie'), null);
+
   const calls = upstream.mock.callCount();
+  assert.equal((await send(displayPath, { method: 'POST', headers: bearer })).status, 404);
   assert.equal((await send(library + '/photos', { method: 'POST', headers: bearer })).status, 404);
   assert.equal((await send(library, { method: 'DELETE', headers: bearer })).status, 404);
   assert.equal((await send(album, { method: 'DELETE', headers: { Origin: 'https://other.test' } })).status, 403);
