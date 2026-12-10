@@ -17,13 +17,12 @@ shutil.copy(root/'docs/assets/uubright-mark.svg',out/'assets/uubright-mark.svg')
 release=__import__('json').loads((out/'release-current.json').read_text())
 redirects = ['/download/mac-arm64 '+release['downloadUrl']+' 302', '/mymedia / 301', '/mymedia/* /:splat 301']
 redirects.extend(['/share /frame/guest 302', '/share/ /frame/guest 302'])
-# Keep gallery sign-in and authorization on the existing backup origin.
-redirects.extend(['/library https://backup.uubright.com/library/ 302',
-                  '/library/ https://backup.uubright.com/library/ 302'])
 if args.direct_frame:
     shutil.copyfile(root/'scripts/pages/home-frame-worker.mjs', out/'_worker.js')
     shutil.copyfile(root/'scripts/pages/home-frame-routes.json', out/'_routes.json')
 else:
+    redirects.extend(['/library https://backup.uubright.com/library/ 302',
+                      '/library/ https://backup.uubright.com/library/ 302'])
     redirects.extend(['/frame https://backup.uubright.com/frame/ 302',
                       '/frame/* https://backup.uubright.com/frame/:splat 302'])
 (out/'_redirects').write_text('\n'.join(redirects)+'\n')
