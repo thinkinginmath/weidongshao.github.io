@@ -1,7 +1,7 @@
 # uuBright Home and Cloud Frame
 
 Canonical public site: https://home.uubright.com/
-Publisher: uuBright. Current information updated December 9, 2026.
+Publisher: uuBright. Current information updated December 10, 2026.
 ## Official sources
 - [Mac beta download and release notes](https://home.uubright.com/download/)
 - [Current build, requirements, and SHA-256](https://home.uubright.com/release-current.json)
@@ -12,6 +12,7 @@ Publisher: uuBright. Current information updated December 9, 2026.
 ## Product
 - uuBright Home is a local-first Mac beta for Apple Silicon, macOS 14+.
 - Index Mac folders and external drives in place. Find by filename/date, recognized text and named people; face/text analysis runs on the Mac. Optional place-name lookup uses coordinates.
+- Experimental Visual Search uses an optional one-time EmbeddingGemma 2 download on Apple Silicon. It ranks English and Spanish descriptions locally and can find cached previews from previously indexed drives after disconnecting them. The original requires the drive. Setup: https://home.uubright.com/download/#visual-search .
 - Collections keep references without moving originals. Organize has a preview and journaled undo. Exact duplicates and similar shots require human review; nothing is removed automatically.
 - Drive Backup copy verifies copied bytes by hash and writes a receipt. Check or restore verifies against the receipt. A rerun resumes matching work. Scope and exceptions matter; no safe-to-erase-phone claim.
 - Prepare for print uses saved collections, dimensions in inches/cm, crop review, resolution warnings and sRGB JPEG copies. Originals are not overwritten.
