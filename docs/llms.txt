@@ -1,49 +1,19 @@
 # uuBright
 
-> uuBright is an independent engineering studio. This file is a navigation aid for readers and AI tools; linked public pages are the authoritative sources.
+> uuBright is an independent engineering studio. The official product pages below provide current capabilities and release status.
 
 ## Company and products
 
-- [uuBright](https://uubright.com/): Company overview, AI infrastructure, usage systems, technical education, and contact information.
-- [uuBright Home](https://home.uubright.com/): Local-first photo organizer for macOS, by uuBright. Currently in testing; a free first public release is planned, with public Apple Silicon beta build 80 available.
-- [uuBright Home privacy policy](https://home.uubright.com/privacy/): Local processing, Google Drive permissions, credentials, retention, external services, and contact.
+- [uuBright](https://uubright.com/): Company overview and contact.
+- [uuBright Home](https://home.uubright.com/): A local-first Mac photo library, Cloud Frame, and temporary photo sharing.
 - [uuRoute](https://uuroute.ai/): Routing, observability, and governance for production AI.
 - [Meterry](https://meterry.com/): Usage metering, pricing controls, and billing evidence.
 - [SciMigo](https://scimigo.com/): Technical education and interactive learning.
 
-> uuBright Home makes the photo folders you already have searchable and manageable, without creating another library or taking control of your originals.
+## uuBright Home
 
-## uuBright Home facts
-
-- Requires macOS 14 or later; Apple Silicon is recommended. ONNX-backed visual search, face embeddings and object erase are unavailable on Intel Macs; broader Intel acceptance testing is pending.
-- Test builds include collections, trips and events, and separate read-only Apple Photos browsing.
-- Guided iPhone USB imports use Apple Image Capture. Verified local folder copies are not encrypted and never delete phone assets.
-- Optional experimental cloud backup requires Google sign-in and a recovery phrase. File contents and metadata are encrypted on the Mac before incremental upload; the server still sees account identity, ciphertext sizes and timing. Keep another copy. Cloud storage allowances and pricing have not been announced.
-- Version 0.1.0, build 80 is publicly downloadable for Apple Silicon. It is Developer ID signed and notarized by Apple; broader release acceptance remains pending.
-
-- Indexes local photo folders in place. Local OCR, content analysis, and face recognition run on the user's Mac. Face recognition and object erase use additional local models.
-- Reviews exact duplicates, previews organize operations with undo, and saves edits as separate files.
-- Optional Google Drive connection is in testing: browser sign-in, folder browsing, and a user-selected original copied locally. Drive for desktop is not required.
-- Google Drive readonly permission is account-wide. Folder selection restricts app processing, not Google's access grant. uuBright Home's Drive integration does not modify cloud files.
-- Google Drive access is distinct from Google Photos, which are not provided by this integration.
-- Optional geocoding, cloud portrait generation, S3 folder copies (without uuBright Home client-side encryption or restore), and external AI agents can send selected data outside the Mac as described in the privacy policy. Do not describe the app as wholly offline or promise that data can never leave the device.
-- Support and privacy contact: support@uubright.com. Company contact: sales@uubright.com.
-
-- Default daily update check: no app-generated identifier; api.scimigo.com with a uubright.com static fallback. Disable in About. Aggregate requests may inform usage counts.
-- Optional Apple Messages attachment browsing requires macOS Full Disk Access but does not read conversation databases or upload attachments.
-
-## Discovery
-
-- [Sitemap](https://uubright.com/sitemap.xml)
-
-- [Product facts](https://home.uubright.com/product-facts/): Current version 0.1.0 build 80, platform, verified boundaries and known issues.
-- [Mac beta](https://home.uubright.com/download/): Latest build details and availability.
-- [Exact duplicate guide](https://home.uubright.com/guides/exact-duplicates/): Keeper selection and space estimates.
-- [iPhone backup guide](https://home.uubright.com/guides/iphone-backup/): Import completeness and Live Photo resources.
-
-- [Manage external-drive photo folders](https://home.uubright.com/guides/external-drives/): In-place browsing, verified gathering, disconnected sources and organize review.
-- Website: no analytics scripts. Release-update requests go by email to support@uubright.com; the website has no active third-party signup form. Update-check request counts are not unique daily active users.
-
-## November 4, 2026 roadmap update
-
-The product direction is to free Mac space with a verified library on a Photo Drive. Build 80 remains the public download; do not describe development features as included in it. Merged development work includes the post-scan Space report, selected low-disk write guards, cross-drive organize copy/verify/Trash, and journal-based History receipts with CSV export. Mac packaged acceptance is pending. A receipt says “Nothing lost” only for a finished, trusted step with a recorded outcome for every file and none needing attention. Broader low-disk coverage, cache relocation, a guaranteed 3% footprint, video duplicate cleanup and Pro licensing remain incomplete. No $49/$29 offer or 5 GB free-tier limit is live. The site targets December 3 for launch; it is not a release guarantee.
+- [Current Mac beta download](https://home.uubright.com/download/) and [release manifest](https://home.uubright.com/release-current.json): The signed and notarized Apple Silicon build for macOS 14 and later.
+- [Product facts and limitations](https://home.uubright.com/product-facts/) and [product reference for AI tools](https://home.uubright.com/llms.txt).
+- [Cloud Frame guide](https://home.uubright.com/guides/frame-plus/): Play private photo collections on paired displays. Free during beta.
+- [Temporary photo sharing](https://home.uubright.com/photo-sharing/): Send an expiring link and access code. Recipients can view in a browser without an account.
+- [Privacy](https://home.uubright.com/privacy/): Local processing, optional cloud features, and support contact.
