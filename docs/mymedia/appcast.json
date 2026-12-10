@@ -1,6 +1,6 @@
 {
-  "version": "0.2.0-beta.4",
-  "buildVersion": "2550",
+  "version": "0.2.0-beta.5",
+  "buildVersion": "2551",
   "url": "https://home.uubright.com/download/",
-  "notes": "Signed and notarized Apple Silicon beta with clearer first-run actions, photo Preview and Cover Flow fixes, and improved local video queue playback. Cloud Frame is free during beta. Manual download."
+  "notes": "Signed and notarized Apple Silicon beta. Try experimental on-device Visual Search with EmbeddingGemma 2 in Labs. People analysis uses the bundled SFace model. Manual download."
 }
