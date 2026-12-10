@@ -12,10 +12,10 @@
     "preview": "astro preview"
   },
   "dependencies": {
-    "astro": "7.4.13",
+    "astro": "7.4.14",
     "katex": "0.19.1",
     "markdown-it": "15.0.3",
-    "sass": "1.107.1",
+    "sass": "1.108.2",
     "yaml": "2.9.1"
   },
   "overrides": {
