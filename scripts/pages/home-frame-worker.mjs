@@ -1,4 +1,4 @@
-// Frame only. The marketing site remains static and backup API routes are excluded.
+// Forward Frame and Cloud Library web routes. The marketing site remains static.
 const HOME = 'https://home.uubright.com';
 const BACKUP = 'https://backup.uubright.com';
 const shareRoot = '/frame/share/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
@@ -13,12 +13,26 @@ const guestOwnerDelete = new RegExp(`^${guestOwnerRoot}$`);
 const shareUnlock = new RegExp(`^${shareRoot}/unlock$`);
 const shareCookie = /^frame_share_session=[A-Za-z0-9_-]{43}$/;
 const legalPage = /^\/frame\/legal\/(?:terms|privacy)$/;
+const id = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
+const libraryRoot = '/v1/cloud-library';
+const library = `${libraryRoot}/${id}`;
+const album = `${library}/albums/${id}`;
+const member = `${album}/photos/${id}`;
+const galleryAsset = /^\/library\/(?:index\.html|gallery\.(?:js|css))?$/;
+const libraryList = new RegExp(`^(?:${library}|${album})/photos$`);
+const libraryMethods = {
+  GET: new RegExp(`^(?:${libraryRoot}|${library}/(?:albums|frame-displays)|${library}/photos/${id}/(?:thumbnail|original|sources))$`),
+  POST: new RegExp(`^(?:${library}/albums|${album}/frame)$`),
+  PUT: new RegExp(`^(?:${library}/albums/order|${album}/photos/order|${member})$`),
+  PATCH: new RegExp(`^(?:${album}|${library}/photos/${id}/date)$`),
+  DELETE: new RegExp(`^(?:${album}|${member})$`),
+};
 const readPaths = [
   /^\/frame\/share\.(?:html|js|css)$/,
   /^\/frame\/share\/return(?:\.js)?$/,
   legalPage, /^\/frame\/(?:legal\.css|place-names\.js)$/,
   new RegExp(`^${shareRoot}(?:/info)?$`),
-  shareMedia, recipientZip, guestOwnerZip,
+  shareMedia, recipientZip, guestOwnerZip, galleryAsset,
   /^\/frame\/guest(?:\.html|\.js|\.css|-attribution\.js|\/shares)?$/,
   /^\/frame\/guest-font\/Fraunces-600\.woff2$/,
   /^\/v1\/account$/,
@@ -60,6 +74,7 @@ async function missingRoute(request, env, { origin, pathname }) {
 }
 
 function allowed(method, path) {
+  if ((method === 'GET' && libraryList.test(path)) || (Object.hasOwn(libraryMethods, method) && libraryMethods[method].test(path))) return true;
   if (method === 'GET') return readPaths.some(pattern => pattern.test(path));
   if (method === 'POST') return writePaths.some(pattern => pattern.test(path));
   if (method === 'DELETE') return guestOwnerDelete.test(path);
@@ -87,6 +102,7 @@ export default {
       pathname === '/frame/guest/shares' || pathname === '/frame/guest/places' || pathname === '/v1/guest/events'
     );
     const slashless = pathname === '/frame' || pathname === '/frame/control';
+    const libraryWrite = request.method !== 'GET' && pathname.startsWith(libraryRoot + '/');
     if (origin !== HOME) {
       if (!isShare && request.method === 'GET' && (slashless || (pathname.startsWith('/frame/') && allowed('GET', pathname)))) {
         return new Response(null, {
@@ -96,14 +112,14 @@ export default {
       }
       return missingRoute(request, env, url);
     }
-    if (request.method === 'GET' && slashless) {
+    if (request.method === 'GET' && (slashless || pathname === '/library')) {
       return new Response(null, {
         status: 308, headers: { Location: pathname + '/' + search, 'Cache-Control': 'private, no-store' },
       });
     }
     if (!allowed(request.method, pathname)) return missingRoute(request, env, url);
     const caller = request.headers.get('Origin');
-    if (((unlocking || guestWrite) && caller !== HOME) || (request.method !== 'GET' && caller && caller !== HOME)) {
+    if (((unlocking || guestWrite || libraryWrite) && caller !== HOME) || (request.method !== 'GET' && caller && caller !== HOME)) {
       return error(403, 'Wrong Frame origin.');
     }
     const address = request.method === 'POST' ? request.headers.get('CF-Connecting-IP') : null;
@@ -134,6 +150,14 @@ export default {
     }
     // Sign-in return codes stay in the browser. The legal pages only need v.
     let query = pathname.startsWith('/frame/tv/qr/') ? search : '';
+    if (request.method === 'GET' && libraryList.test(pathname)) {
+      const filters = new URLSearchParams(search);
+      const forwarded = new URLSearchParams();
+      for (const key of ['limit', 'offset', 'order', 'filename', 'date']) {
+        if (filters.has(key)) forwarded.set(key, filters.get(key));
+      }
+      query = forwarded.size ? `?${forwarded}` : '';
+    }
     if (legalPage.test(pathname)) {
       const version = new URLSearchParams(search).get('v') ?? '';
       if (/^[A-Za-z0-9._-]{1,40}$/.test(version)) query = '?v=' + version;

@@ -4,6 +4,8 @@
     "/frame",
     "/frame/*",
     "/phone/inbox.js",
+    "/library",
+    "/library/*",
     "/v1",
     "/v1/*"
   ],

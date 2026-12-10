@@ -270,3 +270,34 @@ test('Home forwards the place script and only signed same-origin place POSTs', a
   assert.equal(forwarded.headers.get('Cookie'), null);
   assert.ok(forwarded.headers.get('X-UuBright-Frame-Signature'));
 });
+
+test('Home keeps the gallery on its own origin and proxies only gallery operations', async (t) => {
+  const upstream = t.mock.method(globalThis, 'fetch', async () => new Response('{}', {
+    headers: { 'Content-Type': 'application/json', 'Set-Cookie': 'ignore=private', 'Cache-Control': 'public' },
+  }));
+  const library = '/v1/cloud-library/11111111-1111-4111-8111-111111111111';
+  const album = library + '/albums/22222222-2222-4222-8222-222222222222';
+  const photo = '33333333-3333-4333-8333-333333333333';
+  const bearer = { Authorization: 'Bearer gallery-token', Origin: home, Cookie: 'unrelated=value' };
+  assert.equal((await send('/library?from=share')).headers.get('location'), '/library/?from=share');
+  assert.equal((await send('/library/?from=share&code=private&state=private')).status, 200);
+  assert.equal(upstream.mock.calls[0].arguments[0], backup + '/library/');
+  assert.equal((await send('/library/gallery.js')).status, 200);
+  const listing = await send(library + '/photos?offset=100&filename=trip+day&unused=discard', { headers: bearer });
+  const [address, init] = upstream.mock.calls.at(-1).arguments;
+  assert.equal(address, backup + library + '/photos?offset=100&filename=trip+day');
+  assert.equal(init.headers.get('Authorization'), 'Bearer gallery-token');
+  assert.equal(init.headers.get('Cookie'), null);
+  assert.equal(listing.headers.get('Set-Cookie'), null);
+  assert.equal(listing.headers.get('Cache-Control'), 'private, no-store');
+  for (const [method, path] of [['GET', library + '/photos/' + photo + '/thumbnail'],
+    ['POST', library + '/albums'], ['PUT', album + '/photos/' + photo],
+    ['PATCH', library + '/photos/' + photo + '/date'], ['DELETE', album],
+  ]) assert.equal((await send(path, { method, headers: bearer })).status, 200, method + ' ' + path);
+  const calls = upstream.mock.callCount();
+  assert.equal((await send(library + '/photos', { method: 'POST', headers: bearer })).status, 404);
+  assert.equal((await send(library, { method: 'DELETE', headers: bearer })).status, 404);
+  assert.equal((await send(album, { method: 'DELETE', headers: { Origin: 'https://other.test' } })).status, 403);
+  assert.equal((await send(album, { method: 'DELETE' })).status, 403);
+  assert.equal(upstream.mock.callCount(), calls);
+});
