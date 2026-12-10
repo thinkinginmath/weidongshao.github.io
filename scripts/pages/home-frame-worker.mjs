@@ -2,6 +2,7 @@
 const HOME = 'https://home.uubright.com';
 const BACKUP = 'https://backup.uubright.com';
 const shareRoot = '/frame/share/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
+const sharePage = new RegExp(`^${shareRoot}$`);
 const shareMedia = new RegExp(`^${shareRoot}/(?:playlist|photo/[0-9a-f]{32}/[0-9a-f]{64})$`);
 const guestOwnerRoot = '/frame/guest/shares/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 const recipientZip = new RegExp(`^${shareRoot}/originals\\.zip$`);
@@ -61,6 +62,7 @@ async function missingRoute(request, env, { origin, pathname }) {
 
 function allowed(method, path) {
   if (method === 'GET') return readPaths.some(pattern => pattern.test(path));
+  if (method === 'HEAD') return sharePage.test(path);
   if (method === 'POST') return writePaths.some(pattern => pattern.test(path));
   if (method === 'DELETE') return guestOwnerDelete.test(path);
   return method === 'PATCH' && /^\/v1\/frame\/control\/displays\/[12]$/.test(path);
@@ -154,6 +156,6 @@ export default {
       if (!cookie) return error(502, 'Frame sharing is unavailable.');
       headers.set('Set-Cookie', cookie);
     }
-    return new Response(upstream.body, { status: upstream.status, headers });
+    return new Response(request.method === 'HEAD' ? null : upstream.body, { status: upstream.status, headers });
   },
 };

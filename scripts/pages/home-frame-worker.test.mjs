@@ -270,3 +270,23 @@ test('Home forwards the place script and only signed same-origin place POSTs', a
   assert.equal(forwarded.headers.get('Cookie'), null);
   assert.ok(forwarded.headers.get('X-UuBright-Frame-Signature'));
 });
+
+test('preview HEAD requests reach only the share page without credentials', async (t) => {
+  const path = '/frame/share/01234567-89ab-cdef-0123-456789abcdef';
+  const upstream = t.mock.method(globalThis, 'fetch', async () => new Response(null, {
+    headers: { 'Content-Type': 'text/html; charset=utf-8' },
+  }));
+  const response = await send(path + '?ref=test', { method: 'HEAD', headers: {
+    Authorization: 'Bearer private', Cookie: 'frame_share_session=' + 'a'.repeat(43),
+  } });
+  assert.equal(response.status, 200);
+  assert.equal(await response.text(), '');
+  assert.equal(response.headers.get('Cache-Control'), 'private, no-store');
+  const [url, options] = upstream.mock.calls[0].arguments;
+  assert.equal(url, backup + path);
+  assert.equal(options.method, 'HEAD');
+  assert.equal(options.headers.has('Authorization'), false);
+  assert.equal(options.headers.has('Cookie'), false);
+  assert.equal((await send(path + '/playlist', { method: 'HEAD' })).status, 404);
+  assert.equal(upstream.mock.callCount(), 1);
+});
