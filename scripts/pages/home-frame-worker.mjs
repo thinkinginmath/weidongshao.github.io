@@ -19,21 +19,22 @@ const libraryRoot = '/v1/cloud-library';
 const library = `${libraryRoot}/${id}`;
 const album = `${library}/albums/${id}`;
 const member = `${album}/photos/${id}`;
-const galleryAsset = /^\/library\/(?:index\.html|gallery\.(?:js|css)|phone-upload\.js)?$/;
+const galleryAsset = /^\/library\/(?:index\.html|gallery\.(?:js|css)|phone-(?:upload\.js|check\.js|check-ready))?$/;
+const phoneCheckAsset = /^\/library\/(?:ort\.wasm\.min\.mjs|ort-wasm-simd-threaded\.(?:wasm|mjs)|upload-content-mobilenet-v2\.onnx|phone-check-notices\.txt)$/;
 const libraryList = new RegExp(`^(?:${library}|${album})/photos$`);
 const libraryMethods = {
   GET: new RegExp(`^(?:${libraryRoot}(?:/plan)?|${library}/(?:albums|frame-displays)|${library}/photos/${id}/(?:thumbnail|original|display|sources))$`),
-  POST: new RegExp(`^(?:${libraryRoot}(?:/checkout|/plan/cancel)?|${library}/(?:albums|search|source-files|cleanup/(?:candidates|delete))|${album}/frame)$`),
+  POST: new RegExp(`^(?:${libraryRoot}(?:/checkout|/plan/cancel)?|${library}/(?:albums|search|source-files(?:/discard)?|cleanup/(?:candidates|delete))|${album}/frame)$`),
   PUT: new RegExp(`^(?:${library}/albums/order|${album}/photos/order|${member}|${library}/photos/${id}/upload/${id})$`),
   PATCH: new RegExp(`^(?:${album}|${library}/photos/${id}/date)$`),
-  DELETE: new RegExp(`^(?:${album}|${member}|${library}/photos/${id}/upload/${id})$`),
+  DELETE: new RegExp(`^(?:${album}|${member})$`),
 };
 const readPaths = [
   /^\/frame\/share\.(?:html|js|css)$/,
   /^\/frame\/share\/return(?:\.js)?$/,
   legalPage, /^\/frame\/(?:legal\.css|place-names\.js)$/,
   new RegExp(`^${shareRoot}(?:/info)?$`),
-  shareMedia, recipientZip, guestOwnerZip, galleryAsset,
+  shareMedia, recipientZip, guestOwnerZip, galleryAsset, phoneCheckAsset,
   /^\/frame\/guest(?:\.html|\.js|\.css|-attribution\.js|\/shares)?$/,
   /^\/frame\/guest-font\/Fraunces-600\.woff2$/,
   /^\/v1\/account$/,
@@ -175,6 +176,7 @@ export default {
       const value = upstream.headers.get(name);
       if (value !== null) headers.set(name, value);
     }
+    if (phoneCheckAsset.test(pathname) && upstream.ok) headers.set('Cache-Control', 'public, max-age=3600');
     if (unlocking && upstream.ok) {
       const cookie = unlockCookie(upstream.headers.get('Set-Cookie'), pathname.slice(0, -'/unlock'.length));
       if (!cookie) return error(502, 'Frame sharing is unavailable.');

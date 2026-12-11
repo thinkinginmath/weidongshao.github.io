@@ -369,12 +369,14 @@ test('Cloud Library accepts streamed phone uploads only from the Home origin', a
   const upload = `${root}/${id}/photos/${id}/upload/${id}`;
   const headers = { Authorization: 'Bearer gallery-token', Origin: home, 'Content-Type': 'application/octet-stream' };
   for (const [method, path, body] of [['POST', root, '{}'], ['POST', `${root}/${id}/source-files`, '{}'],
-    ['PUT', upload, bytes], ['DELETE', upload]]) {
+    ['PUT', upload, bytes], ['POST', `${root}/${id}/source-files/discard`, '{}']]) {
     assert.equal((await send(path, { method, headers, body })).status, 200);
     assert.equal((await send(path, { method, headers: { Origin: 'https://elsewhere.test' }, body })).status, 403);
     assert.equal((await send(path, { method, body })).status, 403);
   }
   assert.equal((await send('/library/phone-upload.js')).status, 200);
   assert.equal((await send(upload.replace(id, 'bad-id'), { method: 'PUT', headers, body: bytes })).status, 404);
-  assert.equal(upstream.mock.callCount(), 5);
+  assert.equal((await send('/library/phone-check-ready')).status, 200);
+  assert.equal((await send('/library/ort-wasm-simd-threaded.wasm')).headers.get('Cache-Control'), 'public, max-age=3600');
+  assert.equal(upstream.mock.callCount(), 7);
 });
