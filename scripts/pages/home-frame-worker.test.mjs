@@ -333,7 +333,13 @@ test('Home keeps the gallery on its own origin and proxies only gallery operatio
     assert.equal(init.headers.get('Authorization'), 'Bearer gallery-token');
   }
   assert.equal((await send('/v1/cloud-library/checkout', { method: 'POST', headers: { Origin: 'https://other.test' } })).status, 403);
+  const search = await send(library + '/search', { method: 'POST', headers: bearer, body: '{"query":"last year"}' });
+  assert.equal(search.status, 200);
+  assert.equal(search.headers.get('Cache-Control'), 'private, no-store');
+  assert.equal((await send(library + '/search', { method: 'POST', headers: { Origin: 'https://other.test' } })).status, 403);
   const calls = upstream.mock.callCount();
+  assert.equal((await send(library + '/search-settings', { method: 'PUT', headers: bearer })).status, 404);
+  assert.equal((await send(library + '/search-labels', { method: 'PUT', headers: bearer })).status, 404);
   assert.equal((await send(displayPath, { method: 'POST', headers: bearer })).status, 404);
   assert.equal((await send(library + '/photos', { method: 'POST', headers: bearer })).status, 404);
   assert.equal((await send(library, { method: 'DELETE', headers: bearer })).status, 404);
