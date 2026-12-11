@@ -1,6 +1,6 @@
 {
-  "version": "0.2.0-beta.5",
-  "buildVersion": "2551",
+  "version": "0.2.0-beta.6",
+  "buildVersion": "2552",
   "url": "https://home.uubright.com/download/",
-  "notes": "Signed and notarized Apple Silicon beta. Try experimental on-device Visual Search with EmbeddingGemma 2 in Labs. People analysis uses the bundled SFace model. Manual download."
+  "notes": "Signed and notarized Apple Silicon beta. Publish folders to the free 5 GB Cloud Library beta. Experimental on-device Visual Search remains available with EmbeddingGemma 2. Manual download."
 }
