@@ -19,14 +19,14 @@ const libraryRoot = '/v1/cloud-library';
 const library = `${libraryRoot}/${id}`;
 const album = `${library}/albums/${id}`;
 const member = `${album}/photos/${id}`;
-const galleryAsset = /^\/library\/(?:index\.html|gallery\.(?:js|css))?$/;
+const galleryAsset = /^\/library\/(?:index\.html|gallery\.(?:js|css)|phone-upload\.js)?$/;
 const libraryList = new RegExp(`^(?:${library}|${album})/photos$`);
 const libraryMethods = {
   GET: new RegExp(`^(?:${libraryRoot}(?:/plan)?|${library}/(?:albums|frame-displays)|${library}/photos/${id}/(?:thumbnail|original|display|sources))$`),
-  POST: new RegExp(`^(?:${libraryRoot}/(?:checkout|plan/cancel)|${library}/(?:albums|search|cleanup/(?:candidates|delete))|${album}/frame)$`),
-  PUT: new RegExp(`^(?:${library}/albums/order|${album}/photos/order|${member})$`),
+  POST: new RegExp(`^(?:${libraryRoot}(?:/checkout|/plan/cancel)?|${library}/(?:albums|search|source-files|cleanup/(?:candidates|delete))|${album}/frame)$`),
+  PUT: new RegExp(`^(?:${library}/albums/order|${album}/photos/order|${member}|${library}/photos/${id}/upload/${id})$`),
   PATCH: new RegExp(`^(?:${album}|${library}/photos/${id}/date)$`),
-  DELETE: new RegExp(`^(?:${album}|${member})$`),
+  DELETE: new RegExp(`^(?:${album}|${member}|${library}/photos/${id}/upload/${id})$`),
 };
 const readPaths = [
   /^\/frame\/share\.(?:html|js|css)$/,
@@ -104,7 +104,7 @@ export default {
       pathname === '/frame/guest/shares' || pathname === '/frame/guest/places' || pathname === '/v1/guest/events'
     );
     const slashless = pathname === '/frame' || pathname === '/frame/control';
-    const libraryWrite = request.method !== 'GET' && pathname.startsWith(libraryRoot + '/');
+    const libraryWrite = request.method !== 'GET' && (pathname === libraryRoot || pathname.startsWith(libraryRoot + '/'));
     if (origin !== HOME) {
       if (!isShare && request.method === 'GET' && (slashless || (pathname.startsWith('/frame/') && allowed('GET', pathname)))) {
         return new Response(null, {
