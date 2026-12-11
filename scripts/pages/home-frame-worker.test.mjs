@@ -354,3 +354,27 @@ test('Home keeps the gallery on its own origin and proxies only gallery operatio
   assert.equal((await send(album, { method: 'DELETE' })).status, 403);
   assert.equal(upstream.mock.callCount(), calls);
 });
+
+test('Cloud Library accepts streamed phone uploads only from the Home origin', async (t) => {
+  const bytes = new Uint8Array([1, 2, 3, 255]);
+  const upstream = t.mock.method(globalThis, 'fetch', async (url, options) => {
+    if (options.method === 'PUT') {
+      assert.equal(options.headers.get('Content-Type'), 'application/octet-stream');
+      assert.deepEqual(new Uint8Array(await new Response(options.body).arrayBuffer()), bytes);
+    }
+    return new Response('{}');
+  });
+  const root = '/v1/cloud-library';
+  const id = '11111111-1111-4111-8111-111111111111';
+  const upload = `${root}/${id}/photos/${id}/upload/${id}`;
+  const headers = { Authorization: 'Bearer gallery-token', Origin: home, 'Content-Type': 'application/octet-stream' };
+  for (const [method, path, body] of [['POST', root, '{}'], ['POST', `${root}/${id}/source-files`, '{}'],
+    ['PUT', upload, bytes], ['DELETE', upload]]) {
+    assert.equal((await send(path, { method, headers, body })).status, 200);
+    assert.equal((await send(path, { method, headers: { Origin: 'https://elsewhere.test' }, body })).status, 403);
+    assert.equal((await send(path, { method, body })).status, 403);
+  }
+  assert.equal((await send('/library/phone-upload.js')).status, 200);
+  assert.equal((await send(upload.replace(id, 'bad-id'), { method: 'PUT', headers, body: bytes })).status, 404);
+  assert.equal(upstream.mock.callCount(), 5);
+});
