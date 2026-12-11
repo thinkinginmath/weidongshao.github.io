@@ -1,7 +1,7 @@
 # uuBright Home and Cloud Frame
 
 Canonical public site: https://home.uubright.com/
-Publisher: uuBright. Current information updated December 10, 2026.
+Publisher: uuBright. Current information updated December 11, 2026.
 ## Official sources
 - [Mac beta download and release notes](https://home.uubright.com/download/)
 - [Current build, requirements, and SHA-256](https://home.uubright.com/release-current.json)
