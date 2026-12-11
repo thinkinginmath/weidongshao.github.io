@@ -323,7 +323,7 @@ test('Home keeps the gallery on its own origin and proxies only gallery operatio
   assert.equal(displayInit.headers.get('Authorization'), 'Bearer gallery-token');
   assert.equal(displayInit.headers.get('Cookie'), null);
 
-  for (const [method, suffix] of [['GET', '/plan'], ['POST', '/checkout'], ['POST', '/plan/cancel']]) {
+  for (const [method, suffix] of [['GET', '/plan'], ['POST', '/checkout'], ['POST', '/plan/cancel'], ['POST', '/onboarding-event']]) {
     const path = '/v1/cloud-library' + suffix;
     const result = await send(path, { method, headers: bearer });
     assert.equal(result.status, 200);

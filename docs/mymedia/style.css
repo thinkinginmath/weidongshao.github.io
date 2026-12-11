@@ -58,3 +58,13 @@
 @media(prefers-reduced-motion:reduce){.frame-demo-screen .frame-demo-slide{transition:none}}
 
 .beta-heading .visual-search-intro{margin-top:12px}
+
+.hero-entry { flex-wrap: wrap; }
+.hero-entry .hero-phone { color: var(--ink); background: transparent; border: 1px solid currentColor; }
+.hero-entry .hero-phone:hover { background: #e8eee6; }
+@media (max-width: 600px) {
+  .hero-entry .hero-phone { color: #fff; background: var(--ink); }
+  .hero-entry .hero-phone:hover { background: var(--blue); }
+  .hero-entry .hero-mac { color: var(--ink); background: transparent; border: 1px solid currentColor; }
+  .hero-entry .hero-mac:hover { background: #e8eee6; }
+}
