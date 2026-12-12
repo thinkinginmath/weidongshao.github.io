@@ -138,6 +138,7 @@ test('POST forwards an authenticated address from Cloudflare only', async (t) =>
   await worker.fetch(new Request(home + path, {
     method: 'POST', headers: {
       'CF-Connecting-IP': '198.51.100.1',
+      'User-Agent': 'Sharing QA browser',
       'X-UuBright-Frame-Client': '192.0.2.1',
       'X-UuBright-Frame-Signature': 'untrusted',
     },
@@ -146,6 +147,7 @@ test('POST forwards an authenticated address from Cloudflare only', async (t) =>
   const address = headers.get('X-UuBright-Frame-Client');
   const time = headers.get('X-UuBright-Frame-Time');
   assert.equal(address, '198.51.100.1');
+  assert.equal(headers.get('User-Agent'), 'Sharing QA browser');
   const expected = createHmac('sha256', 'secret').update([time, address, 'POST', path].join('\n')).digest('hex');
   assert.equal(headers.get('X-UuBright-Frame-Signature'), expected);
 });

@@ -56,7 +56,7 @@ const writePaths = [
   /^\/v1\/(?:auth\/(?:authorize|token|email\/(?:start|verify))|devices(?:\/session\/(?:refresh|revoke))?)$/,
   /^\/v1\/frame\/(?:display\/lookup|tv\/[A-Za-z0-9_-]{43}|control\/displays\/[12]\/commands)$/,
 ];
-const requestHeaders = ['accept', 'authorization', 'content-type', 'idempotency-key', 'x-mymedia-frame-protocol', 'range', 'x-guest-upload-token', 'x-guest-filename'];
+const requestHeaders = ['accept', 'authorization', 'content-type', 'user-agent', 'idempotency-key', 'x-mymedia-frame-protocol', 'range', 'x-guest-upload-token', 'x-guest-filename'];
 const responseHeaders = ['accept-ranges', 'content-range', 'content-type', 'content-disposition', 'content-security-policy',
   'referrer-policy', 'retry-after', 'www-authenticate', 'x-content-type-options', 'x-mymedia-frame-access',
   'x-mymedia-frame-beta'];
