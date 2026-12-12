@@ -31,7 +31,7 @@ Publisher: uuBright. Current information updated December 11, 2026.
 - Video files stay on the home network. Keep the app open, the Mac awake, and the source drive connected.
 
 ## Temporary photo sharing and Cloud Library
-- [Temporary photo sharing](https://home.uubright.com/frame/guest) is in beta. The sender signs in, chooses 12 or 24 hours, and sends the link and access code. Recipients can view in a browser without an account.
+- [Temporary photo sharing](https://home.uubright.com/photo-sharing/) lets a signed-in sender share up to 30 JPEG or HEIC photos for 12 or 24 hours. Limits are 20 MB per photo and 250 MB per share. The sender sends the link and access code. Recipients view in a browser without an account. [Create a photo share](https://home.uubright.com/share).
 - [Cloud Library](https://home.uubright.com/library/) offers 5 GB free during beta, with no card required. Add photos from an iPhone or publish a chosen Mac folder, browse privately online, organize albums, and send an album to Cloud Frame. More storage is coming soon. Cloud Library publishing does not create a backup.
 
 ## Optional services and limits
