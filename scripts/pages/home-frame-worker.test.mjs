@@ -396,3 +396,57 @@ test('guest landing HEAD works without opening authenticated routes', async (t) 
   assert.equal((await send('/frame/guest/shares', { method: 'HEAD' })).status, 404);
   assert.equal(upstream.mock.callCount(), 2);
 });
+
+test('Home proxies temporary TV pairing with scoped credentials and signed writes', async (t) => {
+  const { createHmac } = await import('node:crypto');
+  const upstream = t.mock.method(globalThis, 'fetch', async () => new Response('{}'));
+  const code = 'd'.repeat(43);
+  const token = 't'.repeat(43);
+  const displayRoot = '/frame/guest/display';
+  const environment = { FRAME_PROXY_KEY: 'secret' };
+  for (const path of ['/frame/watch.html', '/frame/watch.js']) {
+    assert.equal((await send(path)).status, 200);
+    assert.equal(upstream.mock.calls.at(-1).arguments[0], backup + path);
+  }
+
+  const request = (path, headers = {}, method = 'POST', env = environment) => worker.fetch(new Request(home + path, {
+    method, headers: { Origin: home, 'CF-Connecting-IP': '198.51.100.1', ...headers },
+  }), env);
+  const approvalPaths = [
+    sharePath + '/display/lookup',
+    sharePath + '/display/approve',
+    sharePath + '/display/' + code + '/stop',
+  ];
+  const displayPaths = [
+    displayRoot + '/request', displayRoot + '/status/' + code,
+    displayRoot + '/heartbeat', displayRoot + '/end',
+  ];
+  for (const path of [...approvalPaths, ...displayPaths]) {
+    const approvals = approvalPaths.includes(path);
+    const response = await request(path, {
+      Authorization: 'Bearer ' + token,
+      Cookie: 'unrelated=private; frame_share_session=' + session,
+    });
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('Cache-Control'), 'private, no-store');
+    const [url, options] = upstream.mock.calls.at(-1).arguments;
+    assert.equal(url, backup + path);
+    assert.equal(options.headers.get('Cookie'), approvals ? 'frame_share_session=' + session : null);
+    assert.equal(options.headers.get('Authorization'), approvals ? null : 'Bearer ' + token);
+    const timestamp = options.headers.get('X-UuBright-Frame-Time');
+    const signature = createHmac('sha256', 'secret').update([timestamp, '198.51.100.1', 'POST', path].join('\n')).digest('hex');
+    assert.equal(options.headers.get('X-UuBright-Frame-Signature'), signature);
+  }
+  for (const path of [sharePath + '/playlist', sharePath + '/photo/' + 'a'.repeat(32) + '/' + 'b'.repeat(64), sharePath + '/info']) {
+    await request(path, { Authorization: 'Bearer ' + token }, 'GET');
+    const headers = upstream.mock.calls.at(-1).arguments[1].headers;
+    assert.equal(headers.get('Authorization'), path.endsWith('/info') ? null : 'Bearer ' + token);
+  }
+  const count = upstream.mock.callCount();
+  assert.equal((await request(displayPaths[0], { Origin: 'https://example.test' })).status, 403);
+  assert.equal((await request(approvalPaths[0], {}, 'POST', {})).status, 503);
+  assert.equal((await request(displayPaths[0], {}, 'GET')).status, 404);
+  assert.equal((await request(displayRoot + '/status/short')).status, 404);
+  assert.equal((await request(sharePath + '/display/extra')).status, 404);
+  assert.equal(upstream.mock.callCount(), count);
+});
