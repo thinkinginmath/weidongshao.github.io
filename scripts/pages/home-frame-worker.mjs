@@ -103,6 +103,12 @@ export default {
   async fetch(request, env = {}) {
     const url = new URL(request.url);
     const { origin, pathname, search } = url;
+    if (pathname === '/robots.txt' && (request.method === 'GET' || request.method === 'HEAD') && env.ASSETS) {
+      const asset = await env.ASSETS.fetch(new Request(new URL(pathname, origin), { method: request.method }));
+      const headers = new Headers(asset.headers);
+      headers.set('Cache-Control', 'no-store');
+      return new Response(request.method === 'HEAD' ? null : asset.body, { status: asset.status, headers });
+    }
     const isShare = pathname.startsWith('/frame/share/');
     const unlocking = request.method === 'POST' && shareUnlock.test(pathname);
     const guestWrite = request.method === 'POST' && (
