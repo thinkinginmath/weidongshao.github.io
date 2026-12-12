@@ -12,6 +12,9 @@ const guestOwnerZip = new RegExp(`^${guestOwnerRoot}/originals\\.zip$`);
 const guestOwnerWrite = new RegExp(`^${guestOwnerRoot}/(?:photos|publish|keep)$`);
 const guestOwnerDelete = new RegExp(`^${guestOwnerRoot}$`);
 const shareUnlock = new RegExp(`^${shareRoot}/unlock$`);
+const shareDisplay = new RegExp(`^${shareRoot}/display/(?:lookup|approve|[A-Za-z0-9_-]{43}/stop)$`);
+const guestDisplay = /^\/frame\/guest\/display\/(?:request|status\/[A-Za-z0-9_-]{43}|heartbeat|end)$/;
+const displayBearer = /^Bearer [A-Za-z0-9_-]{43}$/i;
 const shareCookie = /^frame_share_session=[A-Za-z0-9_-]{43}$/;
 const legalPage = /^\/frame\/legal\/(?:terms|privacy)$/;
 const id = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
@@ -35,6 +38,7 @@ const readPaths = [
   legalPage, /^\/frame\/(?:legal\.css|place-names\.js)$/,
   new RegExp(`^${shareRoot}(?:/info)?$`),
   shareMedia, recipientZip, guestOwnerZip, galleryAsset, phoneCheckAsset,
+  /^\/frame\/watch\.(?:html|js)$/,
   /^\/frame\/guest(?:\.html|\.js|\.css|-attribution\.js|\/shares)?$/,
   /^\/frame\/guest-font\/Fraunces-600\.woff2$/,
   /^\/v1\/account$/,
@@ -45,7 +49,7 @@ const readPaths = [
   /^\/v1\/(?:capabilities|frame\/tv\/[A-Za-z0-9_-]{43}|frame\/control\/displays(?:\/[12]\/commands\/[0-9a-f-]{36})?)$/,
 ];
 const writePaths = [
-  shareUnlock, recipientKeep, recipientReport, guestOwnerWrite,
+  shareUnlock, recipientKeep, recipientReport, guestOwnerWrite, shareDisplay, guestDisplay,
   /^\/frame\/guest\/(?:shares|places)$/,
   /^\/v1\/(?:guest\/events|cloud-library\/token)$/,
   /^\/frame\/(?:display\/request|tv\/request|tv\/status\/[A-Za-z0-9_-]{43}|pair|control\/poll)$/,
@@ -102,6 +106,7 @@ export default {
     const unlocking = request.method === 'POST' && shareUnlock.test(pathname);
     const guestWrite = request.method === 'POST' && (
       recipientKeep.test(pathname) || recipientReport.test(pathname) || guestOwnerWrite.test(pathname) ||
+      shareDisplay.test(pathname) || guestDisplay.test(pathname) ||
       pathname === '/frame/guest/shares' || pathname === '/frame/guest/places' || pathname === '/v1/guest/events'
     );
     const slashless = pathname === '/frame' || pathname === '/frame/control';
@@ -130,14 +135,16 @@ export default {
 
     const upstreamHeaders = new Headers();
     for (const name of requestHeaders) {
-      if (isShare && name === 'authorization' && !recipientZip.test(pathname) && !recipientKeep.test(pathname)) continue;
       if (name.startsWith('x-guest-') && !guestOwnerZip.test(pathname) &&
           !guestOwnerWrite.test(pathname) && !guestOwnerDelete.test(pathname)) continue;
       const value = request.headers.get(name);
-      if (value !== null) upstreamHeaders.set(name, value);
+      if (value === null) continue;
+      if (isShare && name === 'authorization' && !recipientZip.test(pathname) && !recipientKeep.test(pathname) &&
+          !(request.method === 'GET' && shareMedia.test(pathname) && displayBearer.test(value))) continue;
+      upstreamHeaders.set(name, value);
     }
     if ((request.method === 'GET' && (shareMedia.test(pathname) || recipientZip.test(pathname))) ||
-        (request.method === 'POST' && recipientKeep.test(pathname))) {
+        (request.method === 'POST' && (recipientKeep.test(pathname) || shareDisplay.test(pathname)))) {
       const cookie = (request.headers.get('Cookie') || '').split(';').map(part => part.trim()).find(part => shareCookie.test(part));
       if (cookie) upstreamHeaders.set('Cookie', cookie);
     }
