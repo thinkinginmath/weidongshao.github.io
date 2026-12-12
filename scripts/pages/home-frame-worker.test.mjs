@@ -452,3 +452,32 @@ test('Home proxies temporary TV pairing with scoped credentials and signed write
   assert.equal((await request(sharePath + '/display/extra')).status, 404);
   assert.equal(upstream.mock.callCount(), count);
 });
+
+test('Home signs the edge IP on temporary share playlist GETs only', async (t) => {
+  const { createHmac } = await import('node:crypto');
+  const upstream = t.mock.method(globalThis, 'fetch', async () => new Response('{}'));
+  for (const [path, signed] of [
+    [sharePath + '/playlist', true],
+    [sharePath + '/info', false],
+    [sharePath + '/photo/' + 'a'.repeat(32) + '/' + 'b'.repeat(64), false],
+  ]) {
+    const response = await worker.fetch(new Request(home + path, { headers: {
+      'CF-Connecting-IP': '2001:db8::1',
+      'X-Forwarded-For': '198.51.100.1',
+      'X-UuBright-Frame-Signature': 'untrusted',
+    } }), { FRAME_PROXY_KEY: 'secret' });
+    assert.equal(response.status, 200);
+    const [url, { headers }] = upstream.mock.calls.at(-1).arguments;
+    assert.equal(url, backup + path);
+    assert.equal(headers.get('X-Forwarded-For'), null);
+    if (signed) {
+      const timestamp = headers.get('X-UuBright-Frame-Time');
+      const expected = createHmac('sha256', 'secret').update([timestamp, '2001:db8::1', 'GET', path].join('\n')).digest('hex');
+      assert.equal(headers.get('X-UuBright-Frame-Client'), '2001:db8::1');
+      assert.equal(headers.get('X-UuBright-Frame-Signature'), expected);
+    } else {
+      assert.equal(headers.get('X-UuBright-Frame-Client'), null);
+      assert.equal(headers.get('X-UuBright-Frame-Signature'), null);
+    }
+  }
+});
