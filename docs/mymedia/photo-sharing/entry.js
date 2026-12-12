@@ -7,7 +7,7 @@ const campaignFields = {
   ref: /^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$/,
 };
 const query = new URLSearchParams(location.search);
-const creator = new URL('https://home.uubright.com/frame/guest');
+const creator = new URL('https://home.uubright.com/share');
 
 for (const [field, pattern] of Object.entries(campaignFields)) {
   const values = query.getAll(field);
