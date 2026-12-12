@@ -3,6 +3,7 @@ const HOME = 'https://home.uubright.com';
 const BACKUP = 'https://backup.uubright.com';
 const shareRoot = '/frame/share/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 const sharePage = new RegExp(`^${shareRoot}$`);
+const sharePlaylist = new RegExp(`^${shareRoot}/playlist$`);
 const shareMedia = new RegExp(`^${shareRoot}/(?:playlist|photo/[0-9a-f]{32}/[0-9a-f]{64})$`);
 const guestOwnerRoot = '/frame/guest/shares/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 const recipientZip = new RegExp(`^${shareRoot}/originals\\.zip$`);
@@ -130,7 +131,8 @@ export default {
     if (((unlocking || guestWrite || libraryWrite) && caller !== HOME) || (request.method !== 'GET' && caller && caller !== HOME)) {
       return error(403, 'Wrong Frame origin.');
     }
-    const address = request.method === 'POST' ? request.headers.get('CF-Connecting-IP') : null;
+    const signClient = request.method === 'POST' || (request.method === 'GET' && sharePlaylist.test(pathname));
+    const address = signClient ? request.headers.get('CF-Connecting-IP') : null;
     if ((unlocking || guestWrite) && (!env.FRAME_PROXY_KEY || !address)) return error(503, 'Frame sharing is unavailable.');
 
     const upstreamHeaders = new Headers();
