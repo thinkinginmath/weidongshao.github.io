@@ -380,3 +380,19 @@ test('Cloud Library accepts streamed phone uploads only from the Home origin', a
   assert.equal((await send('/library/ort-wasm-simd-threaded.wasm')).headers.get('Cache-Control'), 'public, max-age=3600');
   assert.equal(upstream.mock.callCount(), 7);
 });
+
+test('guest landing HEAD works without opening authenticated routes', async (t) => {
+  const upstream = t.mock.method(globalThis, 'fetch', async () => new Response(null, {
+    headers: { 'Content-Type': 'text/html; charset=utf-8' },
+  }));
+  for (const path of ['/frame/guest', '/frame/guest.html']) {
+    const response = await send(path, { method: 'HEAD' });
+    assert.equal(response.status, 200);
+    assert.equal(await response.text(), '');
+    assert.equal(response.headers.get('cache-control'), 'private, no-store');
+    assert.equal(upstream.mock.calls.at(-1).arguments[0], backup + path);
+    assert.equal(upstream.mock.calls.at(-1).arguments[1].method, 'HEAD');
+  }
+  assert.equal((await send('/frame/guest/shares', { method: 'HEAD' })).status, 404);
+  assert.equal(upstream.mock.callCount(), 2);
+});
