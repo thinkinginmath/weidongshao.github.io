@@ -78,7 +78,7 @@ async function missingRoute(request, env, { origin, pathname }) {
 function allowed(method, path) {
   if ((method === 'GET' && libraryList.test(path)) || (Object.hasOwn(libraryMethods, method) && libraryMethods[method].test(path))) return true;
   if (method === 'GET') return readPaths.some(pattern => pattern.test(path));
-  if (method === 'HEAD') return sharePage.test(path);
+  if (method === 'HEAD') return sharePage.test(path) || path === '/frame/guest' || path === '/frame/guest.html';
   if (method === 'POST') return writePaths.some(pattern => pattern.test(path));
   if (method === 'DELETE') return guestOwnerDelete.test(path);
   return method === 'PATCH' && /^\/v1\/frame\/control\/displays\/[12]$/.test(path);
