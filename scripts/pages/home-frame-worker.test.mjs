@@ -481,3 +481,20 @@ test('Home signs the edge IP on temporary share playlist GETs only', async (t) =
     }
   }
 });
+
+test('robots.txt allows crawlers to retrieve the current policy over GET and HEAD', async (t) => {
+  const fetchAsset = t.mock.fn(async request => {
+    assert.equal(request.url, home + '/robots.txt');
+    return new Response(request.method === 'HEAD' ? null : 'User-agent: *\nAllow: /\n', {
+      headers: { 'Content-Type': 'text/plain', 'Cache-Control': 'public, max-age=14400' },
+    });
+  });
+  const env = { ASSETS: { fetch: fetchAsset } };
+  for (const method of ['GET', 'HEAD']) {
+    const response = await worker.fetch(new Request(home + '/robots.txt?refresh=1', { method }), env);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('Cache-Control'), 'no-store');
+    assert.equal(response.headers.get('Content-Type'), 'text/plain');
+    assert.equal(await response.text(), method === 'GET' ? 'User-agent: *\nAllow: /\n' : '');
+  }
+});

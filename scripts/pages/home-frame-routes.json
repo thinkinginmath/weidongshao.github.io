@@ -1,6 +1,7 @@
 {
   "version": 1,
   "include": [
+    "/robots.txt",
     "/frame",
     "/frame/*",
     "/phone/inbox.js",
