@@ -17,6 +17,8 @@ const shareUnlock = new RegExp(`^${shareRoot}/unlock$`);
 const shareDisplay = new RegExp(`^${shareRoot}/display/(?:lookup|approve|[A-Za-z0-9_-]{43}/stop)$`);
 const guestDisplay = /^\/frame\/guest\/display\/(?:request|status\/[A-Za-z0-9_-]{43}|heartbeat|end)$/;
 const displayBearer = /^Bearer [A-Za-z0-9_-]{43}$/i;
+const browserSession = /^\/v1\/browser-session\/(?:start|resume)$/;
+const browserCookie = /^__Secure-uubright_browser=[A-Za-z0-9_-]{43}$/;
 const shareCookie = /^frame_share_session=[A-Za-z0-9_-]{43}$/;
 const legalPage = /^\/frame\/legal\/(?:terms|privacy)$/;
 const id = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
@@ -51,6 +53,7 @@ const readPaths = [
   /^\/v1\/(?:capabilities|frame\/tv\/[A-Za-z0-9_-]{43}|frame\/control\/displays(?:\/[12]\/commands\/[0-9a-f-]{36})?)$/,
 ];
 const writePaths = [
+  browserSession,
   shareUnlock, recipientKeep, recipientReport, guestOwnerWrite, shareDisplay, guestDisplay,
   /^\/frame\/guest\/(?:shares|places)$/,
   /^\/v1\/(?:guest\/events|cloud-library\/token)$/,
@@ -100,6 +103,15 @@ function unlockCookie(value, path) {
   return `${pair}; ${maxAge}; Path=${path}; HttpOnly; Secure; SameSite=Lax`;
 }
 
+function browserSessionCookie(value) {
+  if (!value) return null;
+  const [pair, ...attributes] = value.split(';').map(part => part.trim());
+  if (!browserCookie.test(pair) || !attributes.includes('Path=/v1/browser-session')) return null;
+  const maxAge = attributes.find(part => /^Max-Age=[1-9][0-9]{0,6}$/.test(part));
+  if (!maxAge || Number(maxAge.split('=')[1]) > 2592000 || attributes.some(part => part.includes(','))) return null;
+  return `${pair}; ${maxAge}; Path=/v1/browser-session; HttpOnly; Secure; SameSite=Lax`;
+}
+
 export default {
   async fetch(request, env = {}) {
     const url = new URL(request.url);
@@ -112,6 +124,7 @@ export default {
     }
     const isShare = pathname.startsWith('/frame/share/');
     const unlocking = request.method === 'POST' && shareUnlock.test(pathname);
+    const browserPost = request.method === 'POST' && browserSession.test(pathname);
     const guestWrite = request.method === 'POST' && (
       recipientKeep.test(pathname) || recipientReport.test(pathname) || guestOwnerWrite.test(pathname) ||
       shareDisplay.test(pathname) || guestDisplay.test(pathname) ||
@@ -135,12 +148,12 @@ export default {
     }
     if (!allowed(request.method, pathname)) return missingRoute(request, env, url);
     const caller = request.headers.get('Origin');
-    if (((unlocking || guestWrite || libraryWrite) && caller !== HOME) || (request.method !== 'GET' && caller && caller !== HOME)) {
+    if (((unlocking || guestWrite || libraryWrite || browserPost) && caller !== HOME) || (request.method !== 'GET' && caller && caller !== HOME)) {
       return error(403, 'Wrong Frame origin.');
     }
     const signClient = request.method === 'POST' || (request.method === 'GET' && sharePlaylist.test(pathname));
     const address = signClient ? request.headers.get('CF-Connecting-IP') : null;
-    if ((unlocking || guestWrite) && (!env.FRAME_PROXY_KEY || !address)) return error(503, 'Frame sharing is unavailable.');
+    if ((unlocking || guestWrite || browserPost) && (!env.FRAME_PROXY_KEY || !address)) return error(503, 'Frame sharing is unavailable.');
 
     const upstreamHeaders = new Headers();
     for (const name of requestHeaders) {
@@ -156,6 +169,15 @@ export default {
         (request.method === 'POST' && (recipientKeep.test(pathname) || shareDisplay.test(pathname)))) {
       const cookie = (request.headers.get('Cookie') || '').split(';').map(part => part.trim()).find(part => shareCookie.test(part));
       if (cookie) upstreamHeaders.set('Cookie', cookie);
+    }
+    if (browserPost) {
+      upstreamHeaders.set('Origin', HOME);
+      if (pathname.endsWith('/resume')) {
+        const cookie = (request.headers.get('Cookie') || '').split(';').map(part => part.trim()).find(part => browserCookie.test(part));
+        if (cookie) upstreamHeaders.set('Cookie', cookie);
+        const expected = request.headers.get('X-UuBright-Browser-Session');
+        if (expected !== null) upstreamHeaders.set('X-UuBright-Browser-Session', expected);
+      }
     }
     if (address && env.FRAME_PROXY_KEY) {
       const timestamp = String(Math.floor(Date.now() / 1000));
@@ -200,6 +222,11 @@ export default {
     if (unlocking && upstream.ok) {
       const cookie = unlockCookie(upstream.headers.get('Set-Cookie'), pathname.slice(0, -'/unlock'.length));
       if (!cookie) return error(502, 'Frame sharing is unavailable.');
+      headers.set('Set-Cookie', cookie);
+    }
+    if (browserPost && pathname.endsWith('/start') && upstream.ok) {
+      const cookie = browserSessionCookie(upstream.headers.get('Set-Cookie'));
+      if (!cookie) return error(502, 'Browser sign-in is unavailable.');
       headers.set('Set-Cookie', cookie);
     }
     return new Response(request.method === 'HEAD' ? null : upstream.body, { status: upstream.status, headers });
