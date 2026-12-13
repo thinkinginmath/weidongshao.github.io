@@ -30,7 +30,7 @@ const galleryAsset = /^\/library\/(?:index\.html|gallery\.(?:js|css)|phone-(?:up
 const phoneCheckAsset = /^\/library\/(?:ort\.wasm\.min\.mjs|ort-wasm-simd-threaded\.(?:wasm|mjs)|upload-content-mobilenet-v2\.onnx|phone-check-notices\.txt)$/;
 const libraryList = new RegExp(`^(?:${library}|${album})/photos$`);
 const libraryMethods = {
-  GET: new RegExp(`^(?:${libraryRoot}(?:/plan)?|${library}/(?:albums|frame-displays)|${library}/photos/${id}/(?:thumbnail|original|display|sources))$`),
+  GET: new RegExp(`^(?:${libraryRoot}(?:/plan|/share-saves/status)?|${library}/(?:albums|frame-displays)|${library}/photos/${id}/(?:thumbnail|original|display|sources))$`),
   POST: new RegExp(`^(?:${libraryRoot}(?:/checkout|/plan/cancel|/onboarding-event)?|${library}/(?:albums|search|source-files(?:/discard)?|cleanup/(?:candidates|delete))|${album}/frame)$`),
   PUT: new RegExp(`^(?:${library}/albums/order|${album}/photos/order|${member}|${library}/photos/${id}/upload/${id})$`),
   PATCH: new RegExp(`^(?:${album}|${library}/photos/${id}/date)$`),

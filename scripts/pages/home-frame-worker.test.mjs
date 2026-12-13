@@ -211,6 +211,18 @@ test('share photo forwards only recognized display sizes', async (t) => {
   }
 });
 
+test('Home proxies share-save status with Library authorization only', async (t) => {
+  const upstream = t.mock.method(globalThis, 'fetch', async () => Response.json({ jobs: [] }));
+  const path = '/v1/cloud-library/share-saves/status';
+  const response = await send(path, { headers: { Authorization: 'Bearer test-library', Cookie: `frame_share_session=${session}` } });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('Cache-Control'), 'private, no-store');
+  const [url, forwarded] = upstream.mock.calls.at(-1).arguments;
+  assert.equal(new URL(url).pathname, path);
+  assert.equal(forwarded.headers.get('Authorization'), 'Bearer test-library');
+  assert.equal(forwarded.headers.get('Cookie'), null);
+});
+
 test('browser sign-in carries one host-only cookie and rejects a different web origin', async (t) => {
   const token = 'c'.repeat(43);
   const pair = `__Secure-uubright_browser=${token}`;
