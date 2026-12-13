@@ -4,7 +4,8 @@ const BACKUP = 'https://backup.uubright.com';
 const shareRoot = '/frame/share/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 const sharePage = new RegExp(`^${shareRoot}$`);
 const sharePlaylist = new RegExp(`^${shareRoot}/playlist$`);
-const shareMedia = new RegExp(`^${shareRoot}/(?:playlist|photo/[0-9a-f]{32}/[0-9a-f]{64})$`);
+const sharePhoto = new RegExp(`^${shareRoot}/photo/[0-9a-f]{32}/[0-9a-f]{64}$`);
+const isShareMedia = pathname => sharePlaylist.test(pathname) || sharePhoto.test(pathname);
 const guestOwnerRoot = '/frame/guest/shares/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 const recipientZip = new RegExp(`^${shareRoot}/originals\\.zip$`);
 const recipientKeep = new RegExp(`^${shareRoot}/keep$`);
@@ -38,7 +39,7 @@ const readPaths = [
   /^\/frame\/share\/return(?:\.js)?$/,
   legalPage, /^\/frame\/(?:legal\.css|place-names\.js)$/,
   new RegExp(`^${shareRoot}(?:/info)?$`),
-  shareMedia, recipientZip, guestOwnerZip, galleryAsset, phoneCheckAsset,
+  sharePlaylist, sharePhoto, recipientZip, guestOwnerZip, galleryAsset, phoneCheckAsset,
   /^\/frame\/watch\.(?:html|js)$/,
   /^\/frame\/guest(?:\.html|\.js|\.css|-attribution\.js|\/shares)?$/,
   /^\/frame\/guest-font\/Fraunces-600\.woff2$/,
@@ -148,10 +149,10 @@ export default {
       const value = request.headers.get(name);
       if (value === null) continue;
       if (isShare && name === 'authorization' && !recipientZip.test(pathname) && !recipientKeep.test(pathname) &&
-          !(request.method === 'GET' && shareMedia.test(pathname) && displayBearer.test(value))) continue;
+          !(request.method === 'GET' && isShareMedia(pathname) && displayBearer.test(value))) continue;
       upstreamHeaders.set(name, value);
     }
-    if ((request.method === 'GET' && (shareMedia.test(pathname) || recipientZip.test(pathname))) ||
+    if ((request.method === 'GET' && (isShareMedia(pathname) || recipientZip.test(pathname))) ||
         (request.method === 'POST' && (recipientKeep.test(pathname) || shareDisplay.test(pathname)))) {
       const cookie = (request.headers.get('Cookie') || '').split(';').map(part => part.trim()).find(part => shareCookie.test(part));
       if (cookie) upstreamHeaders.set('Cookie', cookie);
@@ -168,6 +169,10 @@ export default {
     }
     // Sign-in return codes stay in the browser. The legal pages only need v.
     let query = pathname.startsWith('/frame/tv/qr/') ? search : '';
+    if (request.method === 'GET' && sharePhoto.test(pathname)) {
+      const size = url.searchParams.get('size');
+      if (['thumbnail', 'preview', 'detail'].includes(size)) query = '?size=' + size;
+    }
     if (request.method === 'GET' && libraryList.test(pathname)) {
       const filters = new URLSearchParams(search);
       const forwarded = new URLSearchParams();

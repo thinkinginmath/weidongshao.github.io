@@ -194,6 +194,23 @@ test('Home serves the complete share journey and confines its cookie', async (t)
   }
 });
 
+test('share photo forwards only recognized display sizes', async (t) => {
+  const upstream = t.mock.method(globalThis, 'fetch', async () => new Response('jpeg'));
+  const path = sharePath + '/photo/' + 'a'.repeat(32) + '/' + 'b'.repeat(64);
+  for (const [query, forwarded] of [
+    ['?size=thumbnail&secret=ignore', '?size=thumbnail'],
+    ['?size=preview', '?size=preview'],
+    ['?size=detail', '?size=detail'],
+    ['?size=original', ''],
+  ]) {
+    const response = await send(path + query, { headers: { Cookie: `frame_share_session=${session}` } });
+    assert.equal(response.headers.get('Cache-Control'), 'private, no-store');
+    const [url, options] = upstream.mock.calls.at(-1).arguments;
+    assert.equal(new URL(url).search, forwarded);
+    assert.equal(options.headers.get('Cookie'), `frame_share_session=${session}`);
+  }
+});
+
 test('share unlock fails closed for a wrong origin, missing signing key, and unexpected cookie', async (t) => {
   const upstream = t.mock.method(globalThis, 'fetch', async () => new Response('{}', {
     headers: { 'Set-Cookie': `frame_share_session=${session}; Path=/frame; Max-Age=90; Domain=uubright.com` },
