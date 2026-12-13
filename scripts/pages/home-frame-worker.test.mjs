@@ -211,6 +211,32 @@ test('share photo forwards only recognized display sizes', async (t) => {
   }
 });
 
+test('browser sign-in carries one host-only cookie and rejects a different web origin', async (t) => {
+  const token = 'c'.repeat(43);
+  const pair = `__Secure-uubright_browser=${token}`;
+  const start = '/v1/browser-session/start';
+  const resume = '/v1/browser-session/resume';
+  const upstream = t.mock.method(globalThis, 'fetch', async () => new Response('{}', {
+    headers: { 'Set-Cookie': `${pair}; Max-Age=2592000; Path=/v1/browser-session; Domain=uubright.com` },
+  }));
+  const post = (path, origin = home) => worker.fetch(new Request(home + path, {
+    method: 'POST', headers: { Origin: origin, 'CF-Connecting-IP': '198.51.100.1',
+      Cookie: `unrelated=secret; ${pair}; frame_share_session=${session}`,
+      'X-UuBright-Browser-Session': 'expected-session' },
+  }), { FRAME_PROXY_KEY: 'fixture' });
+  assert.equal((await post(resume, 'https://example.test')).status, 403);
+  assert.equal(upstream.mock.callCount(), 0);
+  const result = await post(start);
+  assert.equal(result.headers.get('Set-Cookie'),
+    `${pair}; Max-Age=2592000; Path=/v1/browser-session; HttpOnly; Secure; SameSite=Lax`);
+  assert.equal(upstream.mock.calls.at(-1).arguments[1].headers.get('Cookie'), null);
+  assert.equal((await post(resume)).headers.get('Set-Cookie'), null);
+  const forwarded = upstream.mock.calls.at(-1).arguments[1].headers;
+  assert.equal(forwarded.get('Cookie'), pair);
+  assert.equal(forwarded.get('Origin'), home);
+  assert.equal(forwarded.get('X-UuBright-Browser-Session'), 'expected-session');
+});
+
 test('share unlock fails closed for a wrong origin, missing signing key, and unexpected cookie', async (t) => {
   const upstream = t.mock.method(globalThis, 'fetch', async () => new Response('{}', {
     headers: { 'Set-Cookie': `frame_share_session=${session}; Path=/frame; Max-Age=90; Domain=uubright.com` },
