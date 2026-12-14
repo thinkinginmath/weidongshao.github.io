@@ -146,7 +146,15 @@ export default {
         status: 308, headers: { Location: pathname + '/' + search, 'Cache-Control': 'private, no-store' },
       });
     }
-    if (!allowed(request.method, pathname)) return missingRoute(request, env, url);
+    const publicPage = request.method === 'GET' || request.method === 'HEAD';
+    if (publicPage && ['/frame/guest', '/frame/guest/', '/frame/guest.html', '/share/', '/tv/'].includes(pathname)) {
+      const canonical = pathname === '/tv/' ? '/tv' : '/share';
+      return new Response(null, {
+        status: 308, headers: { Location: canonical + search, 'Cache-Control': 'private, no-store' },
+      });
+    }
+    const alias = publicPage && (pathname === '/share' || pathname === '/tv');
+    if (!alias && !allowed(request.method, pathname)) return missingRoute(request, env, url);
     const caller = request.headers.get('Origin');
     if (((unlocking || guestWrite || libraryWrite || browserPost) && caller !== HOME) || (request.method !== 'GET' && caller && caller !== HOME)) {
       return error(403, 'Wrong Frame origin.');
@@ -207,11 +215,15 @@ export default {
       const version = new URLSearchParams(search).get('v') ?? '';
       if (/^[A-Za-z0-9._-]{1,40}$/.test(version)) query = '?v=' + version;
     }
-    const upstream = await fetch(BACKUP + pathname + query, {
-      method: request.method, headers: upstreamHeaders, body: request.body, redirect: 'manual',
+    const upstreamPath = alias ? (pathname === '/share' ? '/frame/guest' : '/frame/watch.html') : pathname;
+    // The Frame asset route serves GET. A public HEAD on /tv returns only its headers.
+    const upstreamMethod = pathname === '/tv' && alias ? 'GET' : request.method;
+    const upstream = await fetch(BACKUP + upstreamPath + query, {
+      method: upstreamMethod, headers: upstreamHeaders, body: request.body, redirect: 'manual',
       cf: { cacheEverything: false, cacheTtl: -1 },
     }).catch(() => null);
     if (!upstream || (upstream.status >= 300 && upstream.status < 400)) return error(502, 'Frame service unavailable.');
+    if (request.method === 'HEAD' && upstreamMethod === 'GET') await upstream.body?.cancel();
 
     const headers = new Headers({ 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer' });
     for (const name of responseHeaders) {
