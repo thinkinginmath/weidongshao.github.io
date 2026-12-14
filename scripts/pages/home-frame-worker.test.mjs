@@ -438,20 +438,38 @@ test('Cloud Library accepts streamed phone uploads only from the Home origin', a
   assert.equal(upstream.mock.callCount(), 7);
 });
 
-test('guest landing HEAD works without opening authenticated routes', async (t) => {
-  const upstream = t.mock.method(globalThis, 'fetch', async () => new Response(null, {
+test('Home serves short TV and share URLs without redirecting', async (t) => {
+  const upstream = t.mock.method(globalThis, 'fetch', async () => new Response('Page', {
     headers: { 'Content-Type': 'text/html; charset=utf-8' },
   }));
-  for (const path of ['/frame/guest', '/frame/guest.html']) {
-    const response = await send(path, { method: 'HEAD' });
-    assert.equal(response.status, 200);
-    assert.equal(await response.text(), '');
-    assert.equal(response.headers.get('cache-control'), 'private, no-store');
-    assert.equal(upstream.mock.calls.at(-1).arguments[0], backup + path);
-    assert.equal(upstream.mock.calls.at(-1).arguments[1].method, 'HEAD');
+  for (const [path, forwarded] of [['/share', '/frame/guest'], ['/tv', '/frame/watch.html']]) {
+    for (const method of ['GET', 'HEAD']) {
+      const response = await send(path + '?code=browser-only', { method });
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get('location'), null);
+      assert.equal(await response.text(), method === 'HEAD' ? '' : 'Page');
+      assert.equal(upstream.mock.calls.at(-1).arguments[0], backup + forwarded);
+      assert.equal(upstream.mock.calls.at(-1).arguments[1].method, path === '/tv' ? 'GET' : method);
+    }
+    assert.equal((await send(path, { method: 'POST' })).status, 404);
   }
   assert.equal((await send('/frame/guest/shares', { method: 'HEAD' })).status, 404);
-  assert.equal(upstream.mock.callCount(), 2);
+  assert.equal(upstream.mock.callCount(), 4);
+});
+
+test('legacy creator URLs preserve query parameters on the move to /share', async (t) => {
+  const upstream = t.mock.method(globalThis, 'fetch', async () => new Response('Unexpected upstream call'));
+  const query = '?utm_source=old-link&code=browser-only&state=callback';
+  for (const path of ['/frame/guest', '/frame/guest/', '/frame/guest.html', '/share/']) {
+    for (const method of ['GET', 'HEAD']) {
+      const response = await send(path + query, { method });
+      assert.equal(response.status, 308);
+      assert.equal(response.headers.get('location'), '/share' + query);
+    }
+  }
+  const tv = await send('/tv/');
+  assert.equal(tv.headers.get('location'), '/tv');
+  assert.equal(upstream.mock.callCount(), 0);
 });
 
 test('Home proxies temporary TV pairing with scoped credentials and signed writes', async (t) => {

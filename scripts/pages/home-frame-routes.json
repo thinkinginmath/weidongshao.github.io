@@ -2,6 +2,10 @@
   "version": 1,
   "include": [
     "/robots.txt",
+    "/share",
+    "/share/",
+    "/tv",
+    "/tv/",
     "/frame",
     "/frame/*",
     "/phone/inbox.js",
