@@ -45,7 +45,7 @@ const readPaths = [
   /^\/frame\/watch\.(?:html|js)$/,
   /^\/frame\/guest(?:\.html|\.js|\.css|-attribution\.js|\/shares)?$/,
   /^\/frame\/guest-font\/Fraunces-600\.woff2$/,
-  /^\/v1\/account$/,
+  /^\/v1\/account(?:\/profile)?$/,
   /^\/frame\/(?:index\.html|player\.(?:js|css)|sw\.js|manifest\.webmanifest|icon\.png|tv\.(?:html|js)|approve\.(?:html|js)|occasion\.js|remote\.js|sign-in\.js|guide\.(?:html|css))?$/,
   /^\/frame\/control\/(?:index\.html|controller\.(?:js|css)|manifest\.webmanifest)?$/,
   /^\/frame\/(?:playlist|photo\/[0-9a-f]{32}\/[0-9a-f]{64}|tv\/qr\/[A-Za-z0-9_-]{43})$/,
