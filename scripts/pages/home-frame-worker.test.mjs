@@ -223,6 +223,20 @@ test('Home proxies share-save status with Library authorization only', async (t)
   assert.equal(forwarded.headers.get('Cookie'), null);
 });
 
+test('Home forwards the read-only account profile with account authorization', async (t) => {
+  const upstream = t.mock.method(globalThis, 'fetch', async () => Response.json({ items: [] }));
+  const path = '/v1/account/profile';
+  const response = await send(path, { headers: { Authorization: 'Bearer test-account', Cookie: 'unrelated=secret' } });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('Cache-Control'), 'private, no-store');
+  const [url, forwarded] = upstream.mock.calls.at(-1).arguments;
+  assert.equal(url, backup + path);
+  assert.equal(forwarded.headers.get('Authorization'), 'Bearer test-account');
+  assert.equal(forwarded.headers.get('Cookie'), null);
+  assert.equal((await send(path, { method: 'POST' })).status, 404);
+  assert.equal(upstream.mock.callCount(), 1);
+});
+
 test('browser sign-in carries one host-only cookie and rejects a different web origin', async (t) => {
   const token = 'c'.repeat(43);
   const pair = `__Secure-uubright_browser=${token}`;
