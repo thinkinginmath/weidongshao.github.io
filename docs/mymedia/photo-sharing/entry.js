@@ -19,3 +19,9 @@ for (const [field, pattern] of Object.entries(campaignFields)) {
 for (const link of document.querySelectorAll('[data-share-entry]')) {
   link.href = creator.href;
 }
+
+const measurement = document.querySelector('[data-ad-measurement]');
+if (measurement && ['gclid', 'gbraid', 'wbraid'].some(field => query.has(field))) {
+  void import('/frame/guest-ads.js').then(({ offerAdMeasurement }) =>
+    offerAdMeasurement(measurement)).catch(() => {});
+}
