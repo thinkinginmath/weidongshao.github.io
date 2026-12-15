@@ -306,6 +306,8 @@ test('temporary uploads and Keep forward only their required headers and private
   const zip = await send(sharePath + '/originals.zip', { headers });
   assert.equal(zip.headers.get('Content-Disposition'), 'attachment; filename="photos.zip"');
   assert.equal((await send('/frame/guest-attribution.js')).status, 200);
+  assert.equal((await send('/frame/guest-ads.js')).status, 200);
+  assert.equal((await send('/frame/guest-ads.js', { method: 'POST' })).status, 404);
   assert.equal((await send('/v1/cloud-library/token')).status, 404);
   assert.equal((await write('/v1/cloud-library/library-id/photos')).status, 404);
 });

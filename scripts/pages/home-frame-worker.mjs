@@ -43,7 +43,7 @@ const readPaths = [
   new RegExp(`^${shareRoot}(?:/info)?$`),
   sharePlaylist, sharePhoto, recipientZip, guestOwnerZip, galleryAsset, phoneCheckAsset,
   /^\/frame\/watch\.(?:html|js)$/,
-  /^\/frame\/guest(?:\.html|\.js|\.css|-attribution\.js|\/shares)?$/,
+  /^\/frame\/guest(?:\.html|\.js|\.css|-(?:attribution|ads)\.js|\/shares)?$/,
   /^\/frame\/guest-font\/Fraunces-600\.woff2$/,
   /^\/v1\/account(?:\/profile)?$/,
   /^\/frame\/(?:index\.html|player\.(?:js|css)|sw\.js|manifest\.webmanifest|icon\.png|tv\.(?:html|js)|approve\.(?:html|js)|occasion\.js|remote\.js|sign-in\.js|guide\.(?:html|css))?$/,
