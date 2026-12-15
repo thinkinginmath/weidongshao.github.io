@@ -1,6 +1,6 @@
 {
-  "version": "0.2.0-beta.6",
-  "buildVersion": "2552",
+  "version": "0.2.0-beta.7",
+  "buildVersion": "2558",
   "url": "https://home.uubright.com/download/",
-  "notes": "Signed and notarized Apple Silicon beta. Publish folders to the free 5 GB Cloud Library beta. Experimental on-device Visual Search remains available with EmbeddingGemma 2. Manual download."
+  "notes": "Signed and notarized Apple Silicon beta with uuBright Home branding. People labels survive rescans, and iPhone import can continue an existing backup folder. Manual download."
 }
