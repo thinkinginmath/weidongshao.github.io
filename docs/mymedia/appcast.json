@@ -1,6 +1,6 @@
 {
-  "version": "0.2.0-beta.7",
-  "buildVersion": "2558",
+  "version": "0.2.0-beta.8",
+  "buildVersion": "2559",
   "url": "https://home.uubright.com/download/",
-  "notes": "Signed and notarized Apple Silicon beta with uuBright Home branding. People labels survive rescans, and iPhone import can continue an existing backup folder. Manual download."
+  "notes": "Signed and notarized Apple Silicon beta. Fixes automatic update preparation. If you have build 2558 or earlier, download and install this build manually."
 }
