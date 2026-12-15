@@ -1,6 +1,6 @@
 {
-  "version": "0.2.0-beta.8",
-  "buildVersion": "2559",
+  "version": "0.2.0-beta.9",
+  "buildVersion": "2560",
   "url": "https://home.uubright.com/download/",
-  "notes": "Signed and notarized Apple Silicon beta. Fixes automatic update preparation. If you have build 2558 or earlier, download and install this build manually."
+  "notes": "Signed and notarized Apple Silicon beta. New users can install build 2560 directly. If you have build 2559, use Check for Updates. Install manually from build 2558 or earlier."
 }
