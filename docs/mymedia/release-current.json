@@ -1,15 +1,15 @@
 {
-  "version": "0.2.0-beta.8",
-  "build": "2559",
+  "version": "0.2.0-beta.9",
+  "build": "2560",
   "sourceCommit": "6e0a366bc9767fb6c0d990fd9083ed84aadfc5ee",
   "date": "2026-12-15",
   "architecture": "arm64",
   "minimumMacOS": "14.0",
-  "fileName": "uuBright-Home-0.2.0-beta.8-mac-arm64.dmg",
-  "bytes": 259220252,
-  "sha256": "2e50f20c807c8e51f2a6c02889e9157482db7e22c1608ff376a4da46dd54eb08",
+  "fileName": "uuBright-Home-0.2.0-beta.9-mac-arm64.dmg",
+  "bytes": 283546276,
+  "sha256": "1d07380c5219a1a762899dec23f6340651d32433d54f11c1fee2e6127b33c03e",
   "signer": "Developer ID Application: uuBright LLC (N6U79FN377)",
   "notarization": "Accepted",
-  "downloadUrl": "https://downloads.scimigo.com/mymedia/beta/uuBright-Home-0.2.0-beta.8-mac-arm64.dmg",
-  "automaticUpdateFeed": "manual install required from build 2558 or earlier"
+  "downloadUrl": "https://downloads.scimigo.com/mymedia/beta/uuBright-Home-0.2.0-beta.9-mac-arm64.dmg",
+  "automaticUpdateFeed": "active for build 2559 and later; earlier builds need a manual install"
 }
