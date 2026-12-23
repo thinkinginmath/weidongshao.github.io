@@ -20,6 +20,14 @@ for (const link of document.querySelectorAll('[data-share-entry]')) {
   link.href = creator.href;
 }
 
+// Independent of optional Google Ads measurement. The shared module sends
+// only allowlisted campaign fields, never the raw query or ad click IDs.
+if (location.origin === creator.origin) {
+  void import('/frame/guest-attribution.js')
+    .then(({ trackVisit }) => trackVisit('guest_landing_visit'))
+    .catch(() => {});
+}
+
 const measurement = document.querySelector('[data-ad-measurement]');
 if (measurement && ['gclid', 'gbraid', 'wbraid'].some(field => query.has(field))) {
   void import('/frame/guest-ads.js').then(({ offerAdMeasurement }) =>
