@@ -159,12 +159,17 @@ export default {
     if (((unlocking || guestWrite || libraryWrite || browserPost) && caller !== HOME) || (request.method !== 'GET' && caller && caller !== HOME)) {
       return error(403, 'Wrong Frame origin.');
     }
+    const usageCount = pathname === '/v1/guest/events';
+    if (usageCount && (request.headers.get('Sec-GPC') === '1' || request.headers.get('DNT') === '1')) {
+      return Response.json({ accepted: 0 }, { headers: { 'Cache-Control': 'private, no-store' } });
+    }
     const signClient = request.method === 'POST' || (request.method === 'GET' && sharePlaylist.test(pathname));
     const address = signClient ? request.headers.get('CF-Connecting-IP') : null;
     if ((unlocking || guestWrite || browserPost) && (!env.FRAME_PROXY_KEY || !address)) return error(503, 'Frame sharing is unavailable.');
 
     const upstreamHeaders = new Headers();
     for (const name of requestHeaders) {
+      if (usageCount && name !== 'content-type') continue;
       if (name.startsWith('x-guest-') && !guestOwnerZip.test(pathname) &&
           !guestOwnerWrite.test(pathname) && !guestOwnerDelete.test(pathname)) continue;
       const value = request.headers.get(name);

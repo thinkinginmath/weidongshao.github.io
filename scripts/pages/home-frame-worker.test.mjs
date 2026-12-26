@@ -590,15 +590,19 @@ test('robots.txt allows crawlers to retrieve the current policy over GET and HEA
 
 test('Home forwards anonymous visit events only from Home', async (t) => {
   const upstream = t.mock.method(globalThis, 'fetch', async () => new Response('{}'));
-  const post = (origin) => worker.fetch(new Request(home + '/v1/guest/events', {
+  const post = (origin, extra = {}) => worker.fetch(new Request(home + '/v1/guest/events', {
     method: 'POST',
-    headers: { Origin: origin, 'CF-Connecting-IP': '198.51.100.1', 'Content-Type': 'application/json' },
-    body: JSON.stringify({ viewerId: crypto.randomUUID(), events: [{ name: 'guest_landing_visit' }] }),
+    headers: { ...extra, Authorization: "Bearer ignored", Origin: origin, 'CF-Connecting-IP': '198.51.100.1', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ event: 'landing_viewed', source: 'other' }),
   }), { FRAME_PROXY_KEY: 'secret' });
   assert.equal((await post('https://example.org')).status, 403);
+  for (const key of ['Sec-GPC', 'DNT']) {
+    assert.deepEqual(await (await post(home, { [key]: '1' })).json(), { accepted: 0 });
+  }
   assert.equal((await post(home)).status, 200);
   assert.equal(upstream.mock.calls.length, 1);
   const [, init] = upstream.mock.calls[0].arguments;
   assert.equal(init.headers.get('Authorization'), null);
+  assert.equal(init.headers.get('Content-Type'), 'application/json');
   assert.ok(init.headers.get('X-UuBright-Frame-Signature'));
 });
