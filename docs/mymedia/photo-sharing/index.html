@@ -20,8 +20,8 @@
   <meta name="referrer" content="no-referrer">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../style.css?v=20261202-frame">
-  <link rel="stylesheet" href="./sharing.css?v=3">
-  <script src="./entry.js" defer></script>
+  <link rel="stylesheet" href="./sharing.css?v=4">
+  <script src="./entry.js?v=4" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -55,13 +55,14 @@
   <main id="main">
     <section class="shell beta-hero share-hero">
       <div>
-        <p class="eyebrow">Temporary photo sharing</p>
-        <h1>Share photos with a link that expires.</h1>
-        <p class="lede">Choose 12 or 24 hours. Friends open the slideshow in their browser with the link and access code, without signing up or installing an app.</p>
+        <p class="eyebrow">Private photo sharing</p>
+        <h1>Turn photos into a slideshow to share.</h1>
+        <p class="lede">Send one link and a code. Friends watch in their browser without an app or account. Your link expires in 12 or 24 hours.</p>
         <div class="actions">
-          <a class="button" href="https://home.uubright.com/share" data-share-entry>Create a photo share</a>
+          <a class="button" href="https://home.uubright.com/share" data-share-entry>Preview your photos</a>
+          <button class="sample-toggle" type="button" aria-controls="sample">Try a sample slideshow</button>
         </div>
-        <p class="share-sign-in">Sign in with Google, Apple, or email to send photos.</p>
+        <p class="share-sign-in">Preview on your device. Sign in only when you’re ready to upload.</p>
         <div class="share-sign-in" data-ad-measurement hidden>
           <p>Allow Google Ads to measure if this ad leads to your first published share? <a href="/frame/legal/privacy">Sharing privacy</a></p>
           <button type="button" data-ad-allow>Allow measurement</button>
@@ -69,56 +70,29 @@
         </div>
       </div>
       <figure class="share-preview">
-        <div class="recipient-phones" aria-hidden="true">
-          <div class="recipient-phone">
-            <div class="recipient-brand">
-              <img src="/frame/icon.png" width="18" height="18" alt=""> uuBright Home
-              <span class="recipient-more">More</span>
-            </div>
-            <div class="recipient-screen">
-              <p class="recipient-kicker">Private photo share</p>
-              <p class="recipient-title">Alex shared photos with you</p>
-              <p class="recipient-sender">Shared by Alex</p>
-              <p class="recipient-meta">3 photos · Available until 6:30 PM</p>
-              <div class="recipient-prompt">
-                <p class="recipient-label">Enter the access code</p>
-                <p class="recipient-meta">Use the eight-character code from the sender.</p>
-                <p class="recipient-field-label">Access code</p>
-                <div class="recipient-code-field">ABCD-2345</div>
-                <div class="recipient-open">View the photos</div>
-                <p class="recipient-help recipient-meta">Ask the person who sent the link for the access code.</p>
-              </div>
-            </div>
+        <video muted playsinline controls width="720" height="780" preload="metadata"
+          poster="../media/woodland/04-woodland-friends.jpg" src="./walkthrough.mp4"
+          aria-label="12-second demo of choosing photos, previewing, publishing and watching"></video>
+        <figcaption>Watch the 12-second demo · No sound</figcaption>
+        <dialog id="sample" aria-labelledby="sample-title">
+          <div class="sample-bar"><strong id="sample-title">A walk in the woods</strong>
+            <button type="button" id="closeSample">Close</button></div>
+          <img id="sampleImage" alt="" />
+          <div class="sample-bar">
+            <button type="button" id="prevSample" aria-label="Previous photo">‹</button>
+            <span id="position"></span>
+            <button type="button" id="playSample">Pause</button>
+            <button type="button" id="nextSample" aria-label="Next photo">›</button>
           </div>
-          <div class="recipient-phone">
-            <div class="recipient-brand">
-              <img src="/frame/icon.png" width="18" height="18" alt=""> uuBright Home
-              <span class="recipient-more">More</span>
-            </div>
-            <div class="recipient-screen">
-              <p class="recipient-back">Show all photos</p>
-              <div class="recipient-viewer-heading">
-                <p class="recipient-title">A day by the lake</p>
-                <span class="recipient-fullscreen">⛶</span>
-              </div>
-              <p class="recipient-meta">Shared by Alex</p>
-              <p class="recipient-meta">Photo 1 of 3</p>
-              <p class="recipient-meta">Ends in 23 h 48 min</p>
-              <img class="recipient-photo" src="./lake-trail-preview.jpg" width="680" height="510" alt="" fetchpriority="high">
-              <div class="recipient-progress"></div>
-              <div class="recipient-slide-controls"><span>‹</span><span>Ⅱ</span><span>›</span></div>
-              <p class="recipient-save">Save to Cloud Library</p>
-            </div>
-          </div>
-        </div>
-        <figcaption>Recipient preview. Enter the access code, then start the slideshow or swipe through the photos. <a href="https://www.pexels.com/photo/hiking-trail-in-the-mountain-14870848/">Photo by Mehmet Turgut Kirkgoz</a>.</figcaption>
+          <a class="button" href="https://home.uubright.com/share" data-share-entry>Preview your photos</a>
+        </dialog>
       </figure>
     </section>
     <section class="beta-story" aria-labelledby="how-to-share">
       <div class="shell share-guide">
         <h2 id="how-to-share">How to share photos</h2>
         <ol class="share-steps">
-          <li><h3>Choose your photos</h3><p>Sign in with Google, Apple, or email and pick up to 30 photos.</p></li>
+          <li><h3>Choose your photos</h3><p>Pick up to 30 photos. Preview them, then sign in with Google, Apple, or email to upload.</p></li>
           <li><h3>Set the duration</h3><p>Choose 12 or 24 hours. Add a welcome note or place if you like.</p></li>
           <li><h3>Send the link and code</h3><p>Copy both and send them in the app you already use to message friends.</p></li>
         </ol>
@@ -144,7 +118,7 @@
         <p>Photos saved separately to <a href="https://home.uubright.com/library/">Cloud Library</a> stay there after the share ends.</p>
       </details>
       <div class="actions">
-        <a class="button" href="https://home.uubright.com/share" data-share-entry>Create a photo share</a>
+        <a class="button" href="https://home.uubright.com/share" data-share-entry>Preview your photos</a>
       </div>
     </section>
   </main>
