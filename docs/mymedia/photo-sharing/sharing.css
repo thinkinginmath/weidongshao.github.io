@@ -93,3 +93,11 @@
  .share-hero .actions>* {width:100%;justify-content:center}
  .share-sign-in {margin:2px auto;text-align:center;font-size:14px}
 }
+#sample [hidden], #pickError:empty {display:none}
+#sample #continueShare {background:#ffdbad;color:#142c28;width:100%;border-radius:14px;text-decoration:none}
+#localNote {font-size:14px;margin:10px 0;color:#fff}
+#storageFallback {color:white}
+#pickError {color:#903718}
+#photoFallback {padding:40px 12px}
+#sample {max-height:94svh;overflow:auto}
+#sampleImage {height:min(52svh,480px,calc(94svh - 226px));min-height:120px}

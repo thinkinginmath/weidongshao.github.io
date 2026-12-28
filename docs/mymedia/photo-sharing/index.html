@@ -20,8 +20,8 @@
   <meta name="referrer" content="no-referrer">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../style.css?v=20261202-frame">
-  <link rel="stylesheet" href="./sharing.css?v=4">
-  <script src="./entry.js?v=4" defer></script>
+  <link rel="stylesheet" href="./sharing.css?v=5">
+  <script src="./entry.js?v=5" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -59,10 +59,12 @@
         <h1>Turn photos into a slideshow to share.</h1>
         <p class="lede">Send one link and a code. Friends watch in their browser without an app or account. Your link expires in 12 or 24 hours.</p>
         <div class="actions">
-          <a class="button" href="https://home.uubright.com/share" data-share-entry>Preview your photos</a>
+          <a class="button" href="https://home.uubright.com/share" data-share-entry>Choose photos</a>
           <button class="sample-toggle" type="button" aria-controls="sample">Try a sample slideshow</button>
         </div>
-        <p class="share-sign-in">Preview on your device. Sign in only when you’re ready to upload.</p>
+        <p class="share-sign-in">Instant preview on your device. Sign in only to upload.</p>
+        <input hidden id="landingPicker" type="file" multiple accept="image/jpeg,image/heic,image/heif,.jpg,.jpeg,.heic,.heif">
+        <p id="pickError" role="alert" tabindex="-1"></p>
         <div class="share-sign-in" data-ad-measurement hidden>
           <p>Allow Google Ads to measure if this ad leads to your first published share? <a href="/frame/legal/privacy">Sharing privacy</a></p>
           <button type="button" data-ad-allow>Allow measurement</button>
@@ -77,6 +79,7 @@
         <dialog id="sample" aria-labelledby="sample-title">
           <div class="sample-bar"><strong id="sample-title">A walk in the woods</strong>
             <button type="button" id="closeSample">Close</button></div>
+          <p id="photoFallback" hidden>This browser can’t display this photo. Choose JPEG for a visible preview.</p>
           <img id="sampleImage" alt="" />
           <div class="sample-bar">
             <button type="button" id="prevSample" aria-label="Previous photo">‹</button>
@@ -84,7 +87,12 @@
             <button type="button" id="playSample">Pause</button>
             <button type="button" id="nextSample" aria-label="Next photo">›</button>
           </div>
-          <a class="button" href="https://home.uubright.com/share" data-share-entry>Preview your photos</a>
+          <a class="button" href="https://home.uubright.com/share" data-share-entry>Choose photos</a>
+          <div id="personalActions" hidden>
+            <button id="continueShare" type="button">Continue to share</button>
+            <p id="localNote" role="status"></p>
+            <a hidden id="storageFallback" href="/share">Open the creator and choose again</a>
+          </div>
         </dialog>
       </figure>
     </section>
@@ -118,7 +126,7 @@
         <p>Photos saved separately to <a href="https://home.uubright.com/library/">Cloud Library</a> stay there after the share ends.</p>
       </details>
       <div class="actions">
-        <a class="button" href="https://home.uubright.com/share" data-share-entry>Preview your photos</a>
+        <a class="button" href="https://home.uubright.com/share" data-share-entry>Choose photos</a>
       </div>
     </section>
   </main>
