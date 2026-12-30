@@ -101,3 +101,4 @@
 #photoFallback {padding:40px 12px}
 #sample {max-height:94svh;overflow:auto}
 #sampleImage {height:min(52svh,480px,calc(94svh - 226px));min-height:120px}
+#batchNote {font-size:14px;color:#ffdbad;margin:8px 0} #batchNote:empty {display:none}

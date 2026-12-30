@@ -60,7 +60,7 @@ if (demo && sample) {
   const prev = sample.querySelector('#prevSample');
   const forward = sample.querySelector('#nextSample');
   let index, timer, touch, url;
-  let files = [];
+  let files = [], counted = false, preparing = false;
   function release() {
     clearTimeout(timer);
     image.removeAttribute('src');
@@ -74,7 +74,11 @@ if (demo && sample) {
     image.hidden = false;
     unavailable.hidden = true;
 
-    image.onerror = () => { image.hidden = true; unavailable.hidden = false; };
+    image.onload = () => {
+      if (files.length && !counted && sample.open) { counted = true; count('preview_viewed'); }
+    };
+    image.onerror = () => {
+      if (files.length) count('preview_failed'); image.hidden = true; unavailable.hidden = false; };
     if (files.length) {
       url = URL.createObjectURL(files[index]);
       image.alt = 'Selected photo ' + (index + 1);
@@ -90,16 +94,17 @@ if (demo && sample) {
   function openPreview(selection) {
     demo.pause();
     files = selection;
+    counted = false;
     index = 0;
     title.textContent = files.length ? 'Your preview' : 'A walk in the woods';
     actions.hidden = !files.length;
     sampleLink.hidden = !!files.length;
-    note.textContent = 'Only on this device. Sign in to upload.';
+    note.textContent = 'Only on this device. No account required.';
     fallback.hidden = true;
     play.textContent = reduced ? 'Play' : 'Pause';
     sample.showModal();
     show(0);
-    count(files.length ? 'preview_viewed' : 'sample_opened');
+    if (!files.length) count('sample_opened');
   }
   document.querySelector('.sample-toggle').onclick = () => openPreview([]);
   sample.onclose = () => { if (!sample.open) { release(); files = []; } };
@@ -126,6 +131,7 @@ if (demo && sample) {
       link.onclick = event => {
         if (event.metaKey || event.ctrlKey || event.shiftKey) return;
         event.preventDefault();
+        if (preparing) return;
         if (sample.open) sample.close();
         demo.pause();
         error.textContent = '';
@@ -134,19 +140,28 @@ if (demo && sample) {
       };
     }
   }
-  picker.onchange = () => {
+  picker.onchange = async () => {
     const selected = [...picker.files];
     picker.value = '';
     if (!selected.length) return;
     count('photos_selected');
-    const mb = 1024 * 1024;
-    if (selected.length > 30) error.textContent = 'Choose up to 30 photos.';
-    else if (selected.some(f => !/\.(jpe?g|heic|heif)$/i.test(f.name) && !/^image\/(jpeg|heic|heif)$/.test(f.type)))
-      error.textContent = 'Choose JPEG or HEIC photos.';
-    else if (selected.some(f => !f.size || f.size > 20 * mb) || selected.reduce((n,f) => n + f.size, 0) > 250 * mb)
-      error.textContent = 'Choose non-empty photos up to 20 MB each and 250 MB in total.';
-    if (error.textContent) { error.focus(); return; }
-    openPreview(selected);
+    preparing = true;
+    const demoButton = document.querySelector('.sample-toggle');
+    demoButton.disabled = true;
+    try {
+      const { preparePhotos } = await import('./prepare.js');
+      const batch = await preparePhotos(selected, count, text => error.textContent = text);
+      error.textContent = batch.files.length ? '' : batch.note;
+      if (!batch.files.length) { error.focus(); return; }
+      sample.querySelector('#batchNote').textContent = batch.note;
+      openPreview(batch.files);
+    } catch {
+      count('preview_failed');
+      error.textContent = 'Could not prepare photos. Refresh and try again.';
+    } finally {
+      preparing = false;
+      demoButton.disabled = false;
+    }
   };
   next.onclick = async () => {
     if (!files.length || next.disabled) return;

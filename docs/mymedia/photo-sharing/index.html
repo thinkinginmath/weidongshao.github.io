@@ -21,7 +21,7 @@
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../style.css?v=20261202-frame">
   <link rel="stylesheet" href="./sharing.css?v=5">
-  <script src="./entry.js?v=5" defer></script>
+  <script src="./entry.js?v=6" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -62,8 +62,8 @@
           <a class="button" href="https://home.uubright.com/share" data-share-entry>Choose photos</a>
           <button class="sample-toggle" type="button" aria-controls="sample">Try a sample slideshow</button>
         </div>
-        <p class="share-sign-in">Instant preview on your device. Sign in only to upload.</p>
-        <input hidden id="landingPicker" type="file" multiple accept="image/jpeg,image/heic,image/heif,.jpg,.jpeg,.heic,.heif">
+        <p class="share-sign-in">Instant preview on your device. No account required.</p>
+        <input hidden id="landingPicker" type="file" multiple accept="image/jpeg,image/png,image/webp,.png,.webp,image/heic,image/heif,.jpg,.jpeg,.heic,.heif">
         <p id="pickError" role="alert" tabindex="-1"></p>
         <div class="share-sign-in" data-ad-measurement hidden>
           <p>Allow Google Ads to measure if this ad leads to your first published share? <a href="/frame/legal/privacy">Sharing privacy</a></p>
@@ -90,6 +90,7 @@
           <a class="button" href="https://home.uubright.com/share" data-share-entry>Choose photos</a>
           <div id="personalActions" hidden>
             <button id="continueShare" type="button">Continue to share</button>
+            <p id="batchNote" role="status"></p>
             <p id="localNote" role="status"></p>
             <a hidden id="storageFallback" href="/share">Open the creator and choose again</a>
           </div>
@@ -100,7 +101,7 @@
       <div class="shell share-guide">
         <h2 id="how-to-share">How to share photos</h2>
         <ol class="share-steps">
-          <li><h3>Choose your photos</h3><p>Pick up to 30 photos. Preview them, then sign in with Google, Apple, or email to upload.</p></li>
+          <li><h3>Choose your photos</h3><p>Pick up to 30 photos. Preview them, then share as a guest or sign in.</p></li>
           <li><h3>Set the duration</h3><p>Choose 12 or 24 hours. Add a welcome note or place if you like.</p></li>
           <li><h3>Send the link and code</h3><p>Copy both and send them in the app you already use to message friends.</p></li>
         </ol>
@@ -114,11 +115,11 @@
       </details>
       <details>
         <summary>Can friends open the share without signing in?</summary>
-        <p>Yes. They open the link, enter the access code you sent, and view the slideshow in a web browser. Only the sender needs a uuBright Home account.</p>
+        <p>Yes. They open the link, enter the access code you sent, and view the slideshow in a web browser. Senders can share as guests. Keep the tab open to manage guest links.</p>
       </details>
       <details>
         <summary>What can I upload?</summary>
-        <p>Choose up to 30 JPEG or HEIC photos, with a limit of 20 MB per photo and 250 MB per share. You can upload directly from a phone or computer.</p>
+        <p>Choose up to 30 JPEG, PNG, WebP or HEIC photos. We make JPEG copies of non-JPEG and oversized photos on your device. Upload limits are 20 MB per photo and 250 MB per share. You can upload directly from a phone or computer.</p>
       </details>
       <details>
         <summary>What happens when a share expires?</summary>

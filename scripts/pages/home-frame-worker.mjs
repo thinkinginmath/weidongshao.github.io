@@ -10,9 +10,10 @@ const guestOwnerRoot = '/frame/guest/shares/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-
 const recipientZip = new RegExp(`^${shareRoot}/originals\\.zip$`);
 const recipientKeep = new RegExp(`^${shareRoot}/keep$`);
 const recipientReport = new RegExp(`^${shareRoot}/report$`);
+const temporaryRoot = guestOwnerRoot.replace('/shares/', '/temporary/');
 const guestOwnerZip = new RegExp(`^${guestOwnerRoot}/originals\\.zip$`);
-const guestOwnerWrite = new RegExp(`^${guestOwnerRoot}/(?:photos|publish|keep)$`);
-const guestOwnerDelete = new RegExp(`^${guestOwnerRoot}$`);
+const guestOwnerWrite = new RegExp(`^(?:${guestOwnerRoot}/(?:photos|publish|keep)|${temporaryRoot}/(?:photos|publish))$`);
+const guestOwnerDelete = new RegExp(`^(?:${guestOwnerRoot}|${temporaryRoot})$`);
 const shareUnlock = new RegExp(`^${shareRoot}/unlock$`);
 const shareDisplay = new RegExp(`^${shareRoot}/display/(?:lookup|approve|[A-Za-z0-9_-]{43}/stop)$`);
 const guestDisplay = /^\/frame\/guest\/display\/(?:request|status\/[A-Za-z0-9_-]{43}|heartbeat|end)$/;
@@ -55,7 +56,7 @@ const readPaths = [
 const writePaths = [
   browserSession,
   shareUnlock, recipientKeep, recipientReport, guestOwnerWrite, shareDisplay, guestDisplay,
-  /^\/frame\/guest\/(?:shares|places)$/,
+  /^\/frame\/guest\/(?:shares|temporary|places)$/,
   /^\/v1\/(?:guest\/events|cloud-library\/token)$/,
   /^\/frame\/(?:display\/request|tv\/request|tv\/status\/[A-Za-z0-9_-]{43}|pair|control\/poll)$/,
   /^\/v1\/(?:auth\/(?:authorize|token|email\/(?:start|verify))|devices(?:\/session\/(?:refresh|revoke))?)$/,
@@ -128,7 +129,7 @@ export default {
     const guestWrite = request.method === 'POST' && (
       recipientKeep.test(pathname) || recipientReport.test(pathname) || guestOwnerWrite.test(pathname) ||
       shareDisplay.test(pathname) || guestDisplay.test(pathname) ||
-      pathname === '/frame/guest/shares' || pathname === '/frame/guest/places' || pathname === '/v1/guest/events'
+      pathname === '/frame/guest/shares' || pathname === '/frame/guest/temporary' || pathname === '/frame/guest/places' || pathname === '/v1/guest/events'
     );
     const slashless = pathname === '/frame' || pathname === '/frame/control';
     const libraryWrite = request.method !== 'GET' && (pathname === libraryRoot || pathname.startsWith(libraryRoot + '/'));
