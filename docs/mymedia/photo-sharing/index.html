@@ -20,8 +20,8 @@
   <meta name="referrer" content="no-referrer">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../style.css?v=20261202-frame">
-  <link rel="stylesheet" href="./sharing.css?v=5">
-  <script src="./entry.js?v=6" defer></script>
+  <link rel="stylesheet" href="./sharing.css?v=6">
+  <script src="./entry.js?v=7" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -89,6 +89,7 @@
           </div>
           <a class="button" href="https://home.uubright.com/share" data-share-entry>Choose photos</a>
           <div id="personalActions" hidden>
+            <label class="quality"><input type="checkbox" id="originalQuality"> Share originals instead of 2048 px copies</label>
             <button id="continueShare" type="button">Continue to share</button>
             <p id="batchNote" role="status"></p>
             <p id="localNote" role="status"></p>
@@ -119,7 +120,7 @@
       </details>
       <details>
         <summary>What can I upload?</summary>
-        <p>Choose up to 30 JPEG, PNG, WebP or HEIC photos. We make JPEG copies of non-JPEG and oversized photos on your device. Upload limits are 20 MB per photo and 250 MB per share. You can upload directly from a phone or computer.</p>
+        <p>Choose up to 30 JPEG, PNG, WebP or HEIC photos. By default, we prepare JPEGs up to 2048 pixels on the long edge on your device. For eligible JPEG and HEIC selections, you can choose to upload originals instead. Upload limits are 20 MB per photo and 250 MB per share. You can upload directly from a phone or computer.</p>
       </details>
       <details>
         <summary>What happens when a share expires?</summary>

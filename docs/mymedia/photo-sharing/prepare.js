@@ -34,10 +34,10 @@ async function prepare(file, count) {
       img = await decode(await heicTo({blob:file, type:'image/jpeg', quality:0.94}));
     } catch { throw Error('skip_heic'); }
   }
-  if (jpeg && file.size <= 20 * MB) return file;
+  if (jpeg && file.size <= MB && Math.max(img.naturalWidth, img.naturalHeight) <= 2048) return file;
   const canvas = document.createElement('canvas');
   try {
-    const scale = Math.min(1, 4096 / Math.max(img.naturalWidth, img.naturalHeight),
+    const scale = Math.min(1, 2048 / Math.max(img.naturalWidth, img.naturalHeight),
       Math.sqrt(12000000 / (img.naturalWidth * img.naturalHeight)));
     canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
     canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
@@ -45,9 +45,9 @@ async function prepare(file, count) {
     ctx.fillStyle = '#fff';
     ctx.fillRect(0,0,canvas.width,canvas.height);
     ctx.drawImage(img,0,0,canvas.width,canvas.height);
-    for (const quality of [.92,.8,.65]) {
+    for (const quality of [.84,.78,.65]) {
       const blob = await new Promise(resolve => canvas.toBlob(resolve,'image/jpeg',quality));
-      if (!blob || blob.size > 20 * MB) continue;
+      if (!blob || blob.size > MB && quality > .65) continue;
       if (file.size > 20 * MB || scale < 1) count('photo_resized');
       if (!jpeg) count('photo_converted');
       return new File([blob],file.name.replace(/\.[^.]+$/,'')+'.jpg',{type:'image/jpeg',lastModified:file.lastModified});
@@ -56,14 +56,16 @@ async function prepare(file, count) {
   } finally { canvas.width = canvas.height = 0; }
 }
 
-export async function preparePhotos(list, count, progress, existing = []) {
+export async function preparePhotos(list, count, progress, existing = [], readyPhoto = () => {}, cancelled = () => false) {
   const files = [], skipped = new Map();
   let total = existing.reduce((sum,f)=>sum+f.size,0), changed = 0;
   for (const [i,file] of list.entries()) {
+    if (cancelled()) break;
     progress('Preparing '+(i+1)+' of '+list.length+' on this device…');
+    let ready;
     try {
       if (files.length + existing.length >= 30) throw Error('skip_count');
-      const ready = await prepare(file,count);
+      ready = await prepare(file,count);
       if (total + ready.size > 250 * MB) throw Error('skip_total');
       if (ready !== file) changed++;
       total += ready.size;
@@ -71,7 +73,9 @@ export async function preparePhotos(list, count, progress, existing = []) {
     } catch (err) {
       const reason = Object.hasOwn(messages,err.message) ? err.message : 'skip_decode';
       skipped.set(reason,(skipped.get(reason)||0)+1);
+      continue;
     }
+    if (!cancelled()) readyPhoto(ready, file, i);
   }
   for (const reason of skipped.keys()) count(reason);
   const notes = [];

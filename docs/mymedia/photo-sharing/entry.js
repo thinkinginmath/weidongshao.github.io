@@ -59,6 +59,8 @@ if (demo && sample) {
   const close = sample.querySelector('#closeSample');
   const prev = sample.querySelector('#prevSample');
   const forward = sample.querySelector('#nextSample');
+  const quality = sample.querySelector('#originalQuality');
+  let sources = [], run = 0;
   let index, timer, touch, url;
   let files = [], counted = false, preparing = false;
   function release() {
@@ -100,6 +102,7 @@ if (demo && sample) {
     actions.hidden = !files.length;
     sampleLink.hidden = !!files.length;
     note.textContent = 'Only on this device. No account required.';
+    sample.querySelector('#batchNote').textContent = '';
     fallback.hidden = true;
     play.textContent = reduced ? 'Play' : 'Pause';
     sample.showModal();
@@ -107,8 +110,8 @@ if (demo && sample) {
     if (!files.length) count('sample_opened');
   }
   document.querySelector('.sample-toggle').onclick = () => openPreview([]);
-  sample.onclose = () => { if (!sample.open) { release(); files = []; } };
-  sample.oncancel = event => { if (next.disabled) event.preventDefault(); };
+  sample.onclose = () => { if (!sample.open) { release(); files = []; sources = []; run++; } };
+  sample.oncancel = event => { if (close.disabled) event.preventDefault(); };
   close.onclick = () => sample.close();
   prev.onclick = () => show(-1);
   forward.onclick = () => show(1);
@@ -145,33 +148,66 @@ if (demo && sample) {
     picker.value = '';
     if (!selected.length) return;
     count('photos_selected');
+    const generation = ++run;
+    sources = [];
+    quality.checked = false;
+    next.textContent = 'Preparing photos…';
+    quality.disabled = true;
+    next.disabled = true;
     preparing = true;
     const demoButton = document.querySelector('.sample-toggle');
     demoButton.disabled = true;
     try {
-      const { preparePhotos } = await import('./prepare.js');
-      const batch = await preparePhotos(selected, count, text => error.textContent = text);
-      error.textContent = batch.files.length ? '' : batch.note;
-      if (!batch.files.length) { error.focus(); return; }
+      const { preparePhotos } = await import('./prepare.js?v=7');
+      const batch = await preparePhotos(selected, count, text => {
+        if (generation !== run) return;
+        (sample.open ? sample.querySelector('#batchNote') : error).textContent = text;
+      }, [], (ready, source) => {
+        if (generation !== run) return;
+        sources.push(source);
+        if (sources.length === 1) {
+          error.textContent = '';
+          openPreview([ready]);
+        } else {
+          files.push(ready);
+          sample.querySelector('#position').textContent = (index + 1) + ' of ' + files.length;
+          prev.hidden = forward.hidden = play.hidden = false;
+          if (files.length === 2 && play.textContent === 'Pause')
+            timer = setTimeout(() => show(1), 3500);
+        }
+      }, () => generation !== run);
+      if (generation !== run) return;
+      if (!batch.files.length) { error.textContent = batch.note; error.focus(); return; }
+      const supported = sources.every(f => /image\/(jpeg|heic|heif)$/i.test(f.type) && f.size <= 20*1024*1024)
+        && sources.reduce((n,f) => n + f.size, 0) <= 250*1024*1024;
+      quality.disabled = !supported;
       sample.querySelector('#batchNote').textContent = batch.note;
-      openPreview(batch.files);
+      if (!supported) note.textContent = 'Originals require JPEG or HEIC up to 20 MB each and 250 MB total.';
     } catch {
       count('preview_failed');
       error.textContent = 'Could not prepare photos. Refresh and try again.';
     } finally {
+      next.textContent = 'Continue to share';
+      next.disabled = false;
       preparing = false;
       demoButton.disabled = false;
     }
   };
+  quality.onchange = () => {
+    note.textContent = quality.checked ? 'Originals may include location and camera details.' : 'Only on this device. No account required.';
+  };
   next.onclick = async () => {
     if (!files.length || next.disabled) return;
     next.disabled = close.disabled = true;
+    const locked = quality.disabled;
+    quality.disabled = true;
     note.textContent = 'Preparing photos on this device…';
     try {
-      await handoff(files);
+      await handoff(quality.checked ? sources : files, files);
       location.assign(creator.href);
     } catch {
       note.textContent = 'Couldn’t keep your selection in this browser. Try fewer photos or use the creator.';
+      quality.disabled = locked;
       fallback.href = creator.href;
       fallback.hidden = false;
       next.disabled = close.disabled = false;
@@ -186,15 +222,36 @@ if (demo && sample) {
 }
 
 // Same single-use format as guest.js takePreview(). Only the tab holds the key.
-async function handoff(files) {
+async function handoff(files, previews) {
   const key = await crypto.subtle.generateKey({name:'AES-GCM', length:256}, true, ['encrypt','decrypt']);
   const id = crypto.randomUUID();
   const photos = [];
-  for (const file of files) {
+  async function seal(metadata, blob) {
     const iv = crypto.getRandomValues(new Uint8Array(12));
-    const body = new Blob([JSON.stringify([file.name,file.type,file.lastModified]), '\n', file]);
+    const body = new Blob([JSON.stringify(metadata), '\n', blob]);
     const data = await crypto.subtle.encrypt({name:'AES-GCM',iv}, key, await body.arrayBuffer());
-    photos.push({iv,data});
+    return {iv,data};
+  }
+  for (const [index,file] of files.entries()) {
+    const info = [file.name,file.type,file.lastModified];
+    const entry = await seal(info, file);
+    // Never persist a plaintext thumbnail, name or content hash.
+    const img = new Image();
+    const url = URL.createObjectURL(previews[index]);
+    const canvas = document.createElement('canvas');
+    try {
+      img.src = url;
+      await img.decode();
+      const scale = Math.min(1, 720 / Math.max(img.naturalWidth, img.naturalHeight));
+      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+      const thumb = await new Promise(resolve => canvas.toBlob(resolve,'image/jpeg',.8));
+      const hash = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+      const digest = Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2,'0')).join('');
+      if (thumb) entry.preview = await seal([...info,file.size,digest], thumb);
+    } finally { URL.revokeObjectURL(url); canvas.width = canvas.height = 0; }
+    photos.push(entry);
   }
   const saved = JSON.stringify({id, fromLanding:true, key:await crypto.subtle.exportKey('jwk',key)});
   const db = await new Promise((resolve,reject) => {

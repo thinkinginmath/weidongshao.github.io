@@ -102,3 +102,8 @@
 #sample {max-height:94svh;overflow:auto}
 #sampleImage {height:min(52svh,480px,calc(94svh - 226px));min-height:120px}
 #batchNote {font-size:14px;color:#ffdbad;margin:8px 0} #batchNote:empty {display:none}
+
+#sample .quality {display:flex;justify-content:center;align-items:center;gap:8px;min-height:44px;font-size:14px}
+#originalQuality {width:19px;height:19px;flex:none}
+#sample:has(#personalActions:not([hidden])) #sampleImage {height:min(48svh,440px,calc(94svh - 320px))}
+#sample button:disabled {opacity:.65}
