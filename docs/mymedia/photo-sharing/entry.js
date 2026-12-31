@@ -160,7 +160,7 @@ if (demo && sample) {
     const demoButton = document.querySelector('.sample-toggle');
     demoButton.disabled = true;
     try {
-      const { preparePhotos } = await import('./prepare.js?v=8');
+      const { preparePhotos } = await import('./prepare.js?v=10');
       const batch = await preparePhotos(selected, count, text => {
         if (generation !== run || close.disabled) return;
         (sample.open ? sample.querySelector('#batchNote') : error).textContent = text;

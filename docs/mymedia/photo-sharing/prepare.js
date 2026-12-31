@@ -16,34 +16,38 @@ async function decode(blob) {
   } finally { URL.revokeObjectURL(url); }
 }
 
-// Serialize fallback decodes and release the WASM heap after an idle batch.
-let worker, idle, previous = Promise.resolve();
-function dispose() {
-  worker?.terminate();
-  worker = null;
-}
-function bitmapFor(file) {
-  const task = previous.then(async () => {
-    clearTimeout(idle);
-    const bytes = await file.arrayBuffer();
-    worker ||= new Worker('/photo-sharing/heic-worker.js?v=1');
-    return new Promise((resolve, reject) => {
-      const fail = () => { clearTimeout(timer); dispose(); reject(Error('skip_heic')); };
-      const timer = setTimeout(fail, 30000);
-      worker.onerror = fail;
-      worker.onmessage = ({data}) => {
-        clearTimeout(timer);
-        idle = setTimeout(dispose, 20000);
-        if (data) resolve(data); else reject(Error('skip_heic'));
-      };
-      worker.postMessage(bytes, [bytes]);
+// Each decoder owns one worker and releases its heap when idle.
+function createDecoder() {
+  let worker, idle, previous = Promise.resolve();
+  function dispose() {
+    worker?.terminate();
+    worker = null;
+  }
+  function bitmapFor(file) {
+    const task = previous.then(async () => {
+      clearTimeout(idle);
+      const bytes = await file.arrayBuffer();
+      worker ||= new Worker('/photo-sharing/heic-worker.js?v=1');
+      return new Promise((resolve, reject) => {
+        const fail = () => { clearTimeout(timer); dispose(); reject(Error('skip_heic')); };
+        const timer = setTimeout(fail, 30000);
+        worker.onerror = fail;
+        worker.onmessage = ({data}) => {
+          clearTimeout(timer);
+          idle = setTimeout(dispose, 20000);
+          if (data) resolve(data); else reject(Error('skip_heic'));
+        };
+        worker.postMessage(bytes, [bytes]);
+      });
     });
-  });
-  previous = task.then(() => {}, () => {});
-  return task;
+    previous = task.then(() => {}, () => {});
+    return task;
+  }
+  return bitmapFor;
 }
+const decoders = [createDecoder(), createDecoder()];
 
-async function prepare(file, count) {
+async function prepare(file, count, lane) {
   if (!file.size) throw Error('skip_empty');
   const bytes = new Uint8Array(await file.slice(0, 32).arrayBuffer());
   const magic = String.fromCharCode(...bytes);
@@ -57,7 +61,7 @@ async function prepare(file, count) {
   catch {
     if (!heic) throw Error('skip_decode');
     try {
-      img = await bitmapFor(file);
+      img = await decoders[lane](file);
     } catch { throw Error('skip_heic'); }
   }
   if (jpeg && file.size <= MB && Math.max(img.naturalWidth, img.naturalHeight) <= 2048) return file;
@@ -69,12 +73,13 @@ async function prepare(file, count) {
     canvas.width = Math.max(1, Math.round(width * scale));
     canvas.height = Math.max(1, Math.round(height * scale));
     const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
     ctx.fillStyle = '#fff';
     ctx.fillRect(0,0,canvas.width,canvas.height);
     ctx.drawImage(img,0,0,canvas.width,canvas.height);
-    for (const quality of [.84,.78,.65]) {
+    for (const quality of [.78,.72,.66]) {
       const blob = await new Promise(resolve => canvas.toBlob(resolve,'image/jpeg',quality));
-      if (!blob || blob.size > MB && quality > .65) continue;
+      if (!blob || blob.size > 450000 && quality > .66) continue;
       if (file.size > 20 * MB || scale < 1) count('photo_resized');
       if (!jpeg) count('photo_converted');
       return new File([blob],file.name.replace(/\.[^.]+$/,'')+'.jpg',{type:'image/jpeg',lastModified:file.lastModified});
@@ -83,7 +88,7 @@ async function prepare(file, count) {
   } finally { img.close?.(); canvas.width = canvas.height = 0; }
 }
 
-export async function preparePhotos(list, count, progress, existing = [], readyPhoto = () => {}, cancelled = () => false) {
+export async function preparePhotos(list, count, progress, existing = [], readyPhoto = () => {}, cancelled = () => false, lane = 0) {
   const files = [], skipped = new Map();
   let total = existing.reduce((sum,f)=>sum+f.size,0), changed = 0;
   for (const [i,file] of list.entries()) {
@@ -92,7 +97,7 @@ export async function preparePhotos(list, count, progress, existing = [], readyP
     let ready;
     try {
       if (files.length + existing.length >= 30) throw Error('skip_count');
-      ready = await prepare(file,count);
+      ready = await prepare(file,count,lane);
       if (total + ready.size > 250 * MB) throw Error('skip_total');
       if (ready !== file) changed++;
       total += ready.size;
