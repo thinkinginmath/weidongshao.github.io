@@ -183,8 +183,10 @@ if (demo && sample) {
           if (files.length === 2 && play.textContent === 'Pause')
             timer = setTimeout(() => show(1), 3500);
         }
-      }, () => generation !== run);
-      if (generation !== run) return;
+      }, () => generation !== run || close.disabled);
+      // The creator owns the encrypted tail once Continue is pressed. Do not
+      // open more local image URLs in a document WebKit is tearing down.
+      if (generation !== run || close.disabled) return;
       remaining = [];
       if (!batch.files.length) { error.textContent = batch.note; error.focus(); return; }
       const supported = sources.every(f => /image\/(jpeg|heic|heif)$/i.test(f.type) && f.size <= 20*1024*1024)
@@ -218,7 +220,7 @@ if (demo && sample) {
       location.assign(creator.href);
     } catch {
       note.textContent = 'Couldn’t keep your selection in this browser. Try fewer photos or use the creator.';
-      quality.disabled = preparing || !sources.every(f => /^image\/(jpeg|heic|heif)$/i.test(f.type) && f.size <= 20*1024*1024)
+      quality.disabled = preparing || remaining.length > 0 || !sources.every(f => /^image\/(jpeg|heic|heif)$/i.test(f.type) && f.size <= 20*1024*1024)
         || sources.reduce((n,f) => n + f.size, 0) > 250*1024*1024;
       fallback.href = creator.href;
       fallback.hidden = false;
