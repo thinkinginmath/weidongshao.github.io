@@ -60,7 +60,7 @@ if (demo && sample) {
   const prev = sample.querySelector('#prevSample');
   const forward = sample.querySelector('#nextSample');
   const quality = sample.querySelector('#originalQuality');
-  let sources = [], run = 0;
+  let sources = [], remaining = [], run = 0;
   let index, timer, touch, url;
   let files = [], counted = false, preparing = false;
   function release() {
@@ -110,7 +110,7 @@ if (demo && sample) {
     if (!files.length) count('sample_opened');
   }
   document.querySelector('.sample-toggle').onclick = () => openPreview([]);
-  sample.onclose = () => { if (!sample.open) { release(); files = []; sources = []; run++; } };
+  sample.onclose = () => { if (!sample.open) { release(); files = []; sources = []; remaining = []; run++; } };
   sample.oncancel = event => { if (close.disabled) event.preventDefault(); };
   close.onclick = () => sample.close();
   prev.onclick = () => show(-1);
@@ -150,6 +150,8 @@ if (demo && sample) {
     count('photos_selected');
     const generation = ++run;
     sources = [];
+    remaining = [];
+    const early = selected.length <= 30 && selected.reduce((n,f) => n + f.size, 0) <= 250*1024*1024;
     quality.checked = false;
     next.textContent = 'Preparing photos…';
     quality.disabled = true;
@@ -158,16 +160,22 @@ if (demo && sample) {
     const demoButton = document.querySelector('.sample-toggle');
     demoButton.disabled = true;
     try {
-      const { preparePhotos } = await import('./prepare.js?v=7');
+      const { preparePhotos } = await import('./prepare.js?v=8');
       const batch = await preparePhotos(selected, count, text => {
-        if (generation !== run) return;
+        if (generation !== run || close.disabled) return;
         (sample.open ? sample.querySelector('#batchNote') : error).textContent = text;
-      }, [], (ready, source) => {
+      }, [], (ready, source, at) => {
         if (generation !== run) return;
         sources.push(source);
+        remaining = selected.slice(at + 1);
+        if (early && !close.disabled) {
+          next.textContent = 'Continue to share';
+          next.disabled = false;
+        }
         if (sources.length === 1) {
           error.textContent = '';
           openPreview([ready]);
+          if (early && remaining.length) note.textContent = 'Continue now to upload as photos are prepared, or wait to choose originals.';
         } else {
           files.push(ready);
           sample.querySelector('#position').textContent = (index + 1) + ' of ' + files.length;
@@ -177,18 +185,20 @@ if (demo && sample) {
         }
       }, () => generation !== run);
       if (generation !== run) return;
+      remaining = [];
       if (!batch.files.length) { error.textContent = batch.note; error.focus(); return; }
       const supported = sources.every(f => /image\/(jpeg|heic|heif)$/i.test(f.type) && f.size <= 20*1024*1024)
         && sources.reduce((n,f) => n + f.size, 0) <= 250*1024*1024;
-      quality.disabled = !supported;
+      quality.disabled = close.disabled || !supported;
       sample.querySelector('#batchNote').textContent = batch.note;
-      if (!supported) note.textContent = 'Originals require JPEG or HEIC up to 20 MB each and 250 MB total.';
+      if (supported) note.textContent = 'Only on this device. Nothing uploads until you choose Upload.';
+      else note.textContent = 'Originals require JPEG or HEIC up to 20 MB each and 250 MB total.';
     } catch {
       count('preview_failed');
       error.textContent = 'Could not prepare photos. Refresh and try again.';
     } finally {
       next.textContent = 'Continue to share';
-      next.disabled = false;
+      next.disabled = close.disabled;
       preparing = false;
       demoButton.disabled = false;
     }
@@ -199,15 +209,17 @@ if (demo && sample) {
   next.onclick = async () => {
     if (!files.length || next.disabled) return;
     next.disabled = close.disabled = true;
-    const locked = quality.disabled;
     quality.disabled = true;
     note.textContent = 'Preparing photos on this device…';
     try {
-      await handoff(quality.checked ? sources : files, files);
+      // Freeze a consistent prefix and tail. The remaining originals are
+      // encrypted locally and are never submitted by the optimized path.
+      await handoff(quality.checked ? [...sources] : [...files], [...files], [...remaining]);
       location.assign(creator.href);
     } catch {
       note.textContent = 'Couldn’t keep your selection in this browser. Try fewer photos or use the creator.';
-      quality.disabled = locked;
+      quality.disabled = preparing || !sources.every(f => /^image\/(jpeg|heic|heif)$/i.test(f.type) && f.size <= 20*1024*1024)
+        || sources.reduce((n,f) => n + f.size, 0) > 250*1024*1024;
       fallback.href = creator.href;
       fallback.hidden = false;
       next.disabled = close.disabled = false;
@@ -222,7 +234,7 @@ if (demo && sample) {
 }
 
 // Same single-use format as guest.js takePreview(). Only the tab holds the key.
-async function handoff(files, previews) {
+async function handoff(files, previews, remaining) {
   const key = await crypto.subtle.generateKey({name:'AES-GCM', length:256}, true, ['encrypt','decrypt']);
   const id = crypto.randomUUID();
   const photos = [];
@@ -253,6 +265,9 @@ async function handoff(files, previews) {
     } finally { URL.revokeObjectURL(url); canvas.width = canvas.height = 0; }
     photos.push(entry);
   }
+  const pending = [];
+  for (const file of remaining)
+    pending.push(await seal([file.name,file.type,file.lastModified],file));
   const saved = JSON.stringify({id, fromLanding:true, key:await crypto.subtle.exportKey('jwk',key)});
   const db = await new Promise((resolve,reject) => {
     const request = indexedDB.open('guest-preview', 1);
@@ -265,7 +280,7 @@ async function handoff(files, previews) {
       const tx = db.transaction('photos','readwrite');
       tx.oncomplete = resolve;
       tx.onabort = () => reject(tx.error);
-      tx.objectStore('photos').put({until:Date.now()+900000, photos}, id);
+      tx.objectStore('photos').put({until:Date.now()+900000, photos, pending}, id);
     });
     sessionStorage.setItem('guest-preview-return', saved);
   } finally { db.close(); }

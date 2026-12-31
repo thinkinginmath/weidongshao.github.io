@@ -16,6 +16,33 @@ async function decode(blob) {
   } finally { URL.revokeObjectURL(url); }
 }
 
+// Serialize fallback decodes and release the WASM heap after an idle batch.
+let worker, idle, previous = Promise.resolve();
+function dispose() {
+  worker?.terminate();
+  worker = null;
+}
+function bitmapFor(file) {
+  const task = previous.then(async () => {
+    clearTimeout(idle);
+    const bytes = await file.arrayBuffer();
+    worker ||= new Worker('/photo-sharing/heic-worker.js?v=1');
+    return new Promise((resolve, reject) => {
+      const fail = () => { clearTimeout(timer); dispose(); reject(Error('skip_heic')); };
+      const timer = setTimeout(fail, 30000);
+      worker.onerror = fail;
+      worker.onmessage = ({data}) => {
+        clearTimeout(timer);
+        idle = setTimeout(dispose, 20000);
+        if (data) resolve(data); else reject(Error('skip_heic'));
+      };
+      worker.postMessage(bytes, [bytes]);
+    });
+  });
+  previous = task.then(() => {}, () => {});
+  return task;
+}
+
 async function prepare(file, count) {
   if (!file.size) throw Error('skip_empty');
   const bytes = new Uint8Array(await file.slice(0, 32).arrayBuffer());
@@ -30,17 +57,17 @@ async function prepare(file, count) {
   catch {
     if (!heic) throw Error('skip_decode');
     try {
-      const { heicTo } = await import('./heic-to.min.js');
-      img = await decode(await heicTo({blob:file, type:'image/jpeg', quality:0.94}));
+      img = await bitmapFor(file);
     } catch { throw Error('skip_heic'); }
   }
   if (jpeg && file.size <= MB && Math.max(img.naturalWidth, img.naturalHeight) <= 2048) return file;
   const canvas = document.createElement('canvas');
   try {
-    const scale = Math.min(1, 2048 / Math.max(img.naturalWidth, img.naturalHeight),
-      Math.sqrt(12000000 / (img.naturalWidth * img.naturalHeight)));
-    canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
-    canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+    const width = img.naturalWidth || img.width, height = img.naturalHeight || img.height;
+    const scale = Math.min(1, 2048 / Math.max(width, height),
+      Math.sqrt(12000000 / (width * height)));
+    canvas.width = Math.max(1, Math.round(width * scale));
+    canvas.height = Math.max(1, Math.round(height * scale));
     const ctx = canvas.getContext('2d');
     ctx.fillStyle = '#fff';
     ctx.fillRect(0,0,canvas.width,canvas.height);
@@ -53,7 +80,7 @@ async function prepare(file, count) {
       return new File([blob],file.name.replace(/\.[^.]+$/,'')+'.jpg',{type:'image/jpeg',lastModified:file.lastModified});
     }
     throw Error('skip_size');
-  } finally { canvas.width = canvas.height = 0; }
+  } finally { img.close?.(); canvas.width = canvas.height = 0; }
 }
 
 export async function preparePhotos(list, count, progress, existing = [], readyPhoto = () => {}, cancelled = () => false) {
